@@ -1,5 +1,6 @@
 # generated / large outputs (rebuild with scripts)
-render/
+render/*
+!render/kikorich_preview.mp4
 audio/master/
 audio/mix/
 __pycache__/
