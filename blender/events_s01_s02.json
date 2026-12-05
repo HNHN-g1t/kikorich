@@ -1,0 +1,64 @@
+[
+ {
+  "frame": 150,
+  "time": 5.0,
+  "sound": "AXE_IMPACT",
+  "var": 0,
+  "pan": -0.15,
+  "gain_db": -1.5
+ },
+ {
+  "frame": 184,
+  "time": 6.1333,
+  "sound": "AXE_IMPACT",
+  "var": 1,
+  "pan": -0.15,
+  "gain_db": 0.0
+ },
+ {
+  "frame": 214,
+  "time": 7.1333,
+  "sound": "AXE_IMPACT",
+  "var": 2,
+  "pan": -0.15,
+  "gain_db": 0.0
+ },
+ {
+  "frame": 246,
+  "time": 8.2,
+  "sound": "AXE_IMPACT",
+  "var": 3,
+  "pan": -0.15,
+  "gain_db": 0.0
+ },
+ {
+  "frame": 275,
+  "time": 9.1667,
+  "sound": "AXE_IMPACT",
+  "var": 4,
+  "pan": -0.15,
+  "gain_db": 0.0
+ },
+ {
+  "frame": 306,
+  "time": 10.2,
+  "sound": "AXE_IMPACT",
+  "var": 5,
+  "pan": -0.15,
+  "gain_db": 0.0
+ },
+ {
+  "frame": 314,
+  "time": 10.4667,
+  "sound": "TREE_CRACK",
+  "var": 0,
+  "pan": 0.0
+ },
+ {
+  "frame": 405,
+  "time": 13.5,
+  "sound": "TREE_FALL",
+  "var": 0,
+  "pan": -0.2
+ }
+]

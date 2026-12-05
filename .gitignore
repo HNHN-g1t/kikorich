@@ -1,0 +1,7 @@
+# generated / large outputs (rebuild with scripts)
+render/
+audio/master/
+audio/mix/
+__pycache__/
+*.pyc
+*.blend1

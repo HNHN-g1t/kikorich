@@ -1,0 +1,162 @@
+[
+ {
+  "frame": 440,
+  "time": 14.6667,
+  "sound": "BRANCH_CUT",
+  "var": 0,
+  "pan": -0.3
+ },
+ {
+  "frame": 451,
+  "time": 15.0333,
+  "sound": "BRANCH_CUT",
+  "var": 1,
+  "pan": -0.26
+ },
+ {
+  "frame": 455,
+  "time": 15.1667,
+  "sound": "BRANCH_LAND",
+  "var": 0,
+  "pan": 0.15,
+  "gain_db": -10
+ },
+ {
+  "frame": 462,
+  "time": 15.4,
+  "sound": "BRANCH_CUT",
+  "var": 2,
+  "pan": -0.22
+ },
+ {
+  "frame": 474,
+  "time": 15.8,
+  "sound": "BRANCH_CUT",
+  "var": 3,
+  "pan": -0.18
+ },
+ {
+  "frame": 484,
+  "time": 16.1333,
+  "sound": "BRANCH_CUT",
+  "var": 4,
+  "pan": -0.14
+ },
+ {
+  "frame": 489,
+  "time": 16.3,
+  "sound": "BRANCH_LAND",
+  "var": 1,
+  "pan": 0.15,
+  "gain_db": -10
+ },
+ {
+  "frame": 494,
+  "time": 16.4667,
+  "sound": "BRANCH_CUT",
+  "var": 5,
+  "pan": -0.1
+ },
+ {
+  "frame": 504,
+  "time": 16.8,
+  "sound": "BRANCH_CUT",
+  "var": 6,
+  "pan": -0.06
+ },
+ {
+  "frame": 515,
+  "time": 17.1667,
+  "sound": "BRANCH_CUT",
+  "var": 7,
+  "pan": -0.02
+ },
+ {
+  "frame": 519,
+  "time": 17.3,
+  "sound": "BRANCH_LAND",
+  "var": 0,
+  "pan": 0.15,
+  "gain_db": -10
+ },
+ {
+  "frame": 525,
+  "time": 17.5,
+  "sound": "BRANCH_CUT",
+  "var": 0,
+  "pan": 0.02
+ },
+ {
+  "frame": 536,
+  "time": 17.8667,
+  "sound": "BRANCH_CUT",
+  "var": 1,
+  "pan": 0.06
+ },
+ {
+  "frame": 546,
+  "time": 18.2,
+  "sound": "BRANCH_CUT",
+  "var": 2,
+  "pan": 0.1
+ },
+ {
+  "frame": 551,
+  "time": 18.3667,
+  "sound": "BRANCH_LAND",
+  "var": 1,
+  "pan": 0.15,
+  "gain_db": -10
+ },
+ {
+  "frame": 556,
+  "time": 18.5333,
+  "sound": "BRANCH_CUT",
+  "var": 3,
+  "pan": 0.14
+ },
+ {
+  "frame": 568,
+  "time": 18.9333,
+  "sound": "BRANCH_CUT",
+  "var": 4,
+  "pan": 0.18
+ },
+ {
+  "frame": 580,
+  "time": 19.3333,
+  "sound": "BRANCH_CUT",
+  "var": 5,
+  "pan": 0.22
+ },
+ {
+  "frame": 583,
+  "time": 19.4333,
+  "sound": "BRANCH_LAND",
+  "var": 0,
+  "pan": 0.15,
+  "gain_db": -10
+ },
+ {
+  "frame": 590,
+  "time": 19.6667,
+  "sound": "BRANCH_CUT",
+  "var": 6,
+  "pan": 0.26
+ },
+ {
+  "frame": 601,
+  "time": 20.0333,
+  "sound": "BRANCH_CUT",
+  "var": 7,
+  "pan": 0.3
+ },
+ {
+  "frame": 616,
+  "time": 20.5333,
+  "sound": "BRANCH_LAND",
+  "var": 1,
+  "pan": 0.15,
+  "gain_db": -10
+ }
+]

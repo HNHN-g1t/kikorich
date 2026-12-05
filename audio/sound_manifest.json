@@ -1,0 +1,196 @@
+{
+ "_note": "ElevenLabs Sound Effects (eleven_text_to_sound_v3). One prompt per asset ID; variations = separate takes. Files: audio/raw/<ID>_<NN>.mp3 -> audio/master/<ID>_<NN>.wav (48kHz/24bit). 'done' = takes already generated.",
+ "LOG_SPLIT": {
+  "takes": 12,
+  "done": 12,
+  "priority": 1,
+  "space": "forest",
+  "prompt": "Heavy splitting axe striking a dry round log, splitting it cleanly in two: sharp hollow wooden crack, bright resonant snap, deep natural body, crisp fiber separation, short decay, close-mic, dry. No metallic clang.",
+  "done_account": "previous account (flow BbL2u0wtUpFl1WQYOdPd)"
+ },
+ "BRANCH_CUT": {
+  "takes": 8,
+  "done": 8,
+  "priority": 1,
+  "space": "forest",
+  "prompt": "Sharp billhook slicing cleanly through a small wooden branch: fast airy blade swish then a crisp woody snap. Short, bright, tactile transient, close-mic, no background noise.",
+  "done_account": "previous account (flow BbL2u0wtUpFl1WQYOdPd)"
+ },
+ "SAW_PUSH": {
+  "takes": 4,
+  "done": 4,
+  "priority": 1,
+  "space": "forest",
+  "prompt": "One forward push stroke of a large antique hand crosscut saw through solid timber: coarse wood friction, subtle metallic tooth texture, soft falling sawdust, close-mic. No motor.",
+  "done_account": "previous account (flow BbL2u0wtUpFl1WQYOdPd)"
+ },
+ "SAW_PULL": {
+  "takes": 4,
+  "done": 4,
+  "priority": 1,
+  "space": "forest",
+  "prompt": "One backward pull stroke of a hand crosscut saw in a deep timber cut: smooth textured rasp, wooden resonance, close-mic, clean. No motor.",
+  "done_account": "previous account (flow BbL2u0wtUpFl1WQYOdPd)"
+ },
+ "AXE_IMPACT": {
+  "takes": 8,
+  "done": 8,
+  "priority": 2,
+  "space": "forest",
+  "prompt": "Single heavy steel felling axe striking deep into a thick solid tree trunk: woody low-mid impact, sharp transient, dense fibers cracking, tiny wood chips scattering, close-mic, dry."
+ },
+ "TREE_CRACK": {
+  "takes": 2,
+  "done": 2,
+  "priority": 2,
+  "space": "forest",
+  "prompt": "Thick tree trunk slowly bending under its own weight: deep wooden creaking building into intense cracking and tearing of long wood fibers, close and detailed."
+ },
+ "TREE_FALL": {
+  "takes": 3,
+  "done": 3,
+  "priority": 2,
+  "space": "forest",
+  "prompt": "Massive tree crashing onto soft forest floor: heavy deep woody thud, branches snapping, leaves rustling, soil shifting, natural outdoor decay. No explosion."
+ },
+ "WOOD_LAND": {
+  "takes": 6,
+  "done": 6,
+  "priority": 2,
+  "space": "forest",
+  "prompt": "Split piece of dry firewood falling and bouncing on packed earth: dry wooden clacks, subtle weight, short organic resonance."
+ },
+ "WOOD_STACK": {
+  "takes": 4,
+  "done": 4,
+  "priority": 2,
+  "space": "forest",
+  "prompt": "Dry split firewood placed firmly onto a stack of logs: warm hollow wooden clunk, tiny shifting of neighboring pieces, close-mic."
+ },
+ "WOOD_PLACE": {
+  "takes": 2,
+  "done": 2,
+  "priority": 3,
+  "space": "forest",
+  "prompt": "Round log set down upright on a wooden chopping block: soft solid wooden thunk, close-mic, dry."
+ },
+ "BRANCH_LAND": {
+  "takes": 2,
+  "done": 2,
+  "priority": 3,
+  "space": "forest",
+  "prompt": "Small leafy pine branch tossed onto a pile of branches: soft needle rustle and light twig clatter."
+ },
+ "LOG_DROP": {
+  "takes": 2,
+  "done": 2,
+  "priority": 3,
+  "space": "forest",
+  "prompt": "Freshly sawn heavy log round dropping onto soft earth: deep dull wooden thud, short, close."
+ },
+ "WOOD_CRACK_SMALL": {
+  "takes": 2,
+  "done": 2,
+  "priority": 3,
+  "space": "forest",
+  "prompt": "Last wood fibers snapping as a sawn log breaks off: short crisp wooden crack."
+ },
+ "LOG_THUD": {
+  "takes": 2,
+  "done": 2,
+  "priority": 3,
+  "space": "forest",
+  "prompt": "Heavy timber log laid onto a log wall: distant solid wooden knock, outdoor."
+ },
+ "HORSE_CART": {
+  "takes": 2,
+  "done": 2,
+  "priority": 3,
+  "space": "forest",
+  "prompt": "Horse-drawn wooden cart loaded with timber rolling away on a dirt track: slow hooves, creaking wooden wheels, outdoors."
+ },
+ "FOREST_AMBIENCE": {
+  "takes": 2,
+  "done": 2,
+  "priority": 2,
+  "space": "bed",
+  "loop": true,
+  "prompt": "Peaceful North American woodland at dawn: gentle wind through pine needles, sparse distant birdsong, subtle rustling leaves. Seamless loop, no human activity."
+ },
+ "EVENING_AMBIENCE": {
+  "takes": 2,
+  "done": 2,
+  "priority": 3,
+  "space": "bed",
+  "loop": true,
+  "prompt": "Quiet forest at dusk heard from inside a log cabin: faint crickets, soft distant wind, very calm. Seamless loop."
+ },
+ "STOVE_DOOR_OPEN": {
+  "takes": 2,
+  "done": 2,
+  "priority": 3,
+  "space": "room",
+  "prompt": "Small cast iron wood stove door opening: short metallic latch click and low iron hinge creak, close-mic."
+ },
+ "STOVE_DOOR_CLOSE": {
+  "takes": 2,
+  "done": 2,
+  "priority": 3,
+  "space": "room",
+  "prompt": "Cast iron wood stove door shutting: solid iron clunk and latch click, close-mic."
+ },
+ "STOVE_LOAD": {
+  "takes": 3,
+  "done": 3,
+  "priority": 3,
+  "space": "room",
+  "prompt": "Piece of firewood placed inside a cast iron stove firebox: hollow wooden knock against iron, ash shuffle, close."
+ },
+ "MATCH_STRIKE": {
+  "takes": 2,
+  "done": 2,
+  "priority": 2,
+  "space": "room",
+  "prompt": "Wooden match striking a rough matchbox: short dry scratch then a delicate sudden ignition and tiny flame hiss, close-mic."
+ },
+ "FIRE_CATCH": {
+  "takes": 2,
+  "done": 2,
+  "priority": 3,
+  "space": "room",
+  "prompt": "Dry kindling catching fire in a wood stove: soft whoosh and first gentle crackles, close."
+ },
+ "STOVE_FIRE": {
+  "takes": 2,
+  "done": 2,
+  "priority": 2,
+  "space": "room",
+  "loop": true,
+  "prompt": "Gentle continuous crackling of dry firewood burning in a cast iron wood stove: warm soft pops, occasional wood crack, cozy. Seamless loop."
+ },
+ "WHISKEY_POUR": {
+  "takes": 2,
+  "done": 2,
+  "priority": 2,
+  "space": "room",
+  "prompt": "Whiskey slowly poured from a heavy glass bottle into a thick short tumbler: rich liquid glugging, delicate glass resonance, close-mic. No ice."
+ },
+ "CHAIR_LEATHER": {
+  "takes": 2,
+  "done": 2,
+  "priority": 3,
+  "space": "room",
+  "prompt": "Person sitting down into an old leather armchair: soft leather creak and cushion exhale, close."
+ },
+ "ROOM_TONE_EVENING": {
+  "takes": 1,
+  "done": 1,
+  "priority": 3,
+  "space": "bed",
+  "loop": true,
+  "prompt": "Quiet wooden log cabin interior room tone at night: very soft air, faint wood settling. Seamless loop."
+ },
+ "_account": "ElevenLabs: 以後は現在ログイン中の pAm アカウントで生成する（2026-12-05 ユーザー指示）。生成前に account_get_usage で確認。",
+ "_rejected": "audio/raw/_rejected: LOG_SPLIT_01 (dark/clipped), SAW_PUSH_01, SAW_PULL_01 (multi-stroke, not single stroke)",
+ "_note_swaps": "FIRE_CATCH_01/02 swapped after analysis (strong take first). HORSE_CART/WHISKEY_POUR are start-aligned in audio_process.py."
+}

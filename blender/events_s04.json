@@ -1,0 +1,129 @@
+[
+ {
+  "frame": 645,
+  "time": 21.5,
+  "sound": "SAW_PUSH",
+  "var": 0,
+  "pan": 0.05
+ },
+ {
+  "frame": 657,
+  "time": 21.9,
+  "sound": "SAW_PULL",
+  "var": 0,
+  "pan": 0.0
+ },
+ {
+  "frame": 669,
+  "time": 22.3,
+  "sound": "SAW_PUSH",
+  "var": 1,
+  "pan": 0.05
+ },
+ {
+  "frame": 681,
+  "time": 22.7,
+  "sound": "SAW_PULL",
+  "var": 1,
+  "pan": 0.0
+ },
+ {
+  "frame": 693,
+  "time": 23.1,
+  "sound": "SAW_PUSH",
+  "var": 2,
+  "pan": 0.05
+ },
+ {
+  "frame": 705,
+  "time": 23.5,
+  "sound": "SAW_PULL",
+  "var": 2,
+  "pan": 0.0
+ },
+ {
+  "frame": 717,
+  "time": 23.9,
+  "sound": "SAW_PUSH",
+  "var": 3,
+  "pan": 0.05
+ },
+ {
+  "frame": 729,
+  "time": 24.3,
+  "sound": "SAW_PULL",
+  "var": 3,
+  "pan": 0.0
+ },
+ {
+  "frame": 741,
+  "time": 24.7,
+  "sound": "SAW_PUSH",
+  "var": 0,
+  "pan": 0.05
+ },
+ {
+  "frame": 753,
+  "time": 25.1,
+  "sound": "SAW_PULL",
+  "var": 0,
+  "pan": 0.0
+ },
+ {
+  "frame": 765,
+  "time": 25.5,
+  "sound": "SAW_PUSH",
+  "var": 1,
+  "pan": 0.05
+ },
+ {
+  "frame": 777,
+  "time": 25.9,
+  "sound": "SAW_PULL",
+  "var": 1,
+  "pan": 0.0
+ },
+ {
+  "frame": 789,
+  "time": 26.3,
+  "sound": "SAW_PUSH",
+  "var": 2,
+  "pan": 0.05
+ },
+ {
+  "frame": 801,
+  "time": 26.7,
+  "sound": "SAW_PULL",
+  "var": 2,
+  "pan": 0.0
+ },
+ {
+  "frame": 813,
+  "time": 27.1,
+  "sound": "SAW_PUSH",
+  "var": 3,
+  "pan": 0.05
+ },
+ {
+  "frame": 825,
+  "time": 27.5,
+  "sound": "SAW_PULL",
+  "var": 3,
+  "pan": 0.0
+ },
+ {
+  "frame": 836,
+  "time": 27.8667,
+  "sound": "WOOD_CRACK_SMALL",
+  "var": 0,
+  "pan": 0.1,
+  "gain_db": -6
+ },
+ {
+  "frame": 851,
+  "time": 28.3667,
+  "sound": "LOG_DROP",
+  "var": 0,
+  "pan": 0.25
+ }
+]

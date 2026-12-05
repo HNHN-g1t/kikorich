@@ -1,0 +1,92 @@
+[
+ {
+  "frame": 1500,
+  "time": 50.0,
+  "sound": "ROOM_TONE_EVENING",
+  "var": 0,
+  "pan": 0.0,
+  "gain_db": -14,
+  "loop_to": 1859
+ },
+ {
+  "frame": 1503,
+  "time": 50.1,
+  "sound": "STOVE_DOOR_OPEN",
+  "var": 0,
+  "pan": 0.0,
+  "gain_db": -4
+ },
+ {
+  "frame": 1519,
+  "time": 50.6333,
+  "sound": "STOVE_LOAD",
+  "var": 0,
+  "pan": 0.0,
+  "gain_db": -4
+ },
+ {
+  "frame": 1544,
+  "time": 51.4667,
+  "sound": "STOVE_LOAD",
+  "var": 1,
+  "pan": 0.0,
+  "gain_db": -3
+ },
+ {
+  "frame": 1569,
+  "time": 52.3,
+  "sound": "STOVE_LOAD",
+  "var": 2,
+  "pan": 0.0,
+  "gain_db": -2
+ },
+ {
+  "frame": 1603,
+  "time": 53.4333,
+  "sound": "MATCH_STRIKE",
+  "var": 0,
+  "pan": -0.05,
+  "gain_db": 0
+ },
+ {
+  "frame": 1632,
+  "time": 54.4,
+  "sound": "FIRE_CATCH",
+  "var": 0,
+  "pan": 0.0,
+  "gain_db": -3
+ },
+ {
+  "frame": 1632,
+  "time": 54.4,
+  "sound": "STOVE_FIRE",
+  "var": 0,
+  "pan": 0.0,
+  "gain_db": 0,
+  "loop_to": 1859
+ },
+ {
+  "frame": 1688,
+  "time": 56.2667,
+  "sound": "STOVE_DOOR_CLOSE",
+  "var": 0,
+  "pan": 0.0,
+  "gain_db": -3
+ },
+ {
+  "frame": 1704,
+  "time": 56.8,
+  "sound": "WHISKEY_POUR",
+  "var": 0,
+  "pan": 0.1,
+  "gain_db": -2
+ },
+ {
+  "frame": 1741,
+  "time": 58.0333,
+  "sound": "CHAIR_LEATHER",
+  "var": 0,
+  "pan": 0.0,
+  "gain_db": -6
+ }
+]

@@ -1,0 +1,497 @@
+[
+ {
+  "frame": 926,
+  "time": 30.8667,
+  "sound": "WOOD_PLACE",
+  "var": 0,
+  "pan": 0.0,
+  "gain_db": -3
+ },
+ {
+  "frame": 940,
+  "time": 31.3333,
+  "sound": "LOG_SPLIT",
+  "var": 0,
+  "pan": 0.0,
+  "gain_db": 0.0,
+  "stage": 0
+ },
+ {
+  "frame": 949,
+  "time": 31.6333,
+  "sound": "WOOD_PLACE",
+  "var": 1,
+  "pan": 0.0,
+  "gain_db": -9
+ },
+ {
+  "frame": 954,
+  "time": 31.8,
+  "sound": "WOOD_LAND",
+  "var": 4,
+  "pan": -0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 954,
+  "time": 31.8,
+  "sound": "WOOD_LAND",
+  "var": 1,
+  "pan": 0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 974,
+  "time": 32.4667,
+  "sound": "LOG_SPLIT",
+  "var": 1,
+  "pan": 0.0,
+  "gain_db": -1.0,
+  "stage": 1
+ },
+ {
+  "frame": 983,
+  "time": 32.7667,
+  "sound": "WOOD_PLACE",
+  "var": 0,
+  "pan": 0.0,
+  "gain_db": -9
+ },
+ {
+  "frame": 986,
+  "time": 32.8667,
+  "sound": "WOOD_LAND",
+  "var": 2,
+  "pan": -0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 986,
+  "time": 32.8667,
+  "sound": "WOOD_LAND",
+  "var": 4,
+  "pan": 0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1006,
+  "time": 33.5333,
+  "sound": "LOG_SPLIT",
+  "var": 2,
+  "pan": 0.0,
+  "gain_db": -1.0,
+  "stage": 1
+ },
+ {
+  "frame": 1015,
+  "time": 33.8333,
+  "sound": "WOOD_PLACE",
+  "var": 1,
+  "pan": 0.0,
+  "gain_db": -9
+ },
+ {
+  "frame": 1020,
+  "time": 34.0,
+  "sound": "WOOD_LAND",
+  "var": 4,
+  "pan": -0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1020,
+  "time": 34.0,
+  "sound": "WOOD_LAND",
+  "var": 2,
+  "pan": 0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1037,
+  "time": 34.5667,
+  "sound": "LOG_SPLIT",
+  "var": 3,
+  "pan": 0.0,
+  "gain_db": -1.0,
+  "stage": 2
+ },
+ {
+  "frame": 1046,
+  "time": 34.8667,
+  "sound": "WOOD_PLACE",
+  "var": 0,
+  "pan": 0.0,
+  "gain_db": -9
+ },
+ {
+  "frame": 1049,
+  "time": 34.9667,
+  "sound": "WOOD_LAND",
+  "var": 5,
+  "pan": 0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1051,
+  "time": 35.0333,
+  "sound": "WOOD_LAND",
+  "var": 3,
+  "pan": -0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1066,
+  "time": 35.5333,
+  "sound": "LOG_SPLIT",
+  "var": 4,
+  "pan": 0.0,
+  "gain_db": -1.0,
+  "stage": 2
+ },
+ {
+  "frame": 1075,
+  "time": 35.8333,
+  "sound": "WOOD_PLACE",
+  "var": 1,
+  "pan": 0.0,
+  "gain_db": -9
+ },
+ {
+  "frame": 1080,
+  "time": 36.0,
+  "sound": "WOOD_LAND",
+  "var": 2,
+  "pan": -0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1080,
+  "time": 36.0,
+  "sound": "WOOD_LAND",
+  "var": 3,
+  "pan": 0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1094,
+  "time": 36.4667,
+  "sound": "LOG_SPLIT",
+  "var": 5,
+  "pan": 0.0,
+  "gain_db": -1.0,
+  "stage": 2
+ },
+ {
+  "frame": 1103,
+  "time": 36.7667,
+  "sound": "WOOD_PLACE",
+  "var": 0,
+  "pan": 0.0,
+  "gain_db": -9
+ },
+ {
+  "frame": 1107,
+  "time": 36.9,
+  "sound": "WOOD_LAND",
+  "var": 4,
+  "pan": 0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1109,
+  "time": 36.9667,
+  "sound": "WOOD_LAND",
+  "var": 5,
+  "pan": -0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1121,
+  "time": 37.3667,
+  "sound": "LOG_SPLIT",
+  "var": 6,
+  "pan": 0.0,
+  "gain_db": -1.0,
+  "stage": 2
+ },
+ {
+  "frame": 1130,
+  "time": 37.6667,
+  "sound": "WOOD_PLACE",
+  "var": 1,
+  "pan": 0.0,
+  "gain_db": -9
+ },
+ {
+  "frame": 1134,
+  "time": 37.8,
+  "sound": "WOOD_LAND",
+  "var": 4,
+  "pan": 0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1136,
+  "time": 37.8667,
+  "sound": "WOOD_LAND",
+  "var": 1,
+  "pan": -0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1146,
+  "time": 38.2,
+  "sound": "LOG_SPLIT",
+  "var": 7,
+  "pan": 0.0,
+  "gain_db": -1.0,
+  "stage": 3
+ },
+ {
+  "frame": 1155,
+  "time": 38.5,
+  "sound": "WOOD_PLACE",
+  "var": 0,
+  "pan": 0.0,
+  "gain_db": -9
+ },
+ {
+  "frame": 1158,
+  "time": 38.6,
+  "sound": "WOOD_LAND",
+  "var": 0,
+  "pan": 0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1159,
+  "time": 38.6333,
+  "sound": "WOOD_LAND",
+  "var": 3,
+  "pan": -0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1170,
+  "time": 39.0,
+  "sound": "LOG_SPLIT",
+  "var": 8,
+  "pan": 0.0,
+  "gain_db": -1.0,
+  "stage": 3
+ },
+ {
+  "frame": 1179,
+  "time": 39.3,
+  "sound": "WOOD_PLACE",
+  "var": 1,
+  "pan": 0.0,
+  "gain_db": -9
+ },
+ {
+  "frame": 1183,
+  "time": 39.4333,
+  "sound": "WOOD_LAND",
+  "var": 5,
+  "pan": -0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1184,
+  "time": 39.4667,
+  "sound": "WOOD_LAND",
+  "var": 3,
+  "pan": 0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1193,
+  "time": 39.7667,
+  "sound": "LOG_SPLIT",
+  "var": 9,
+  "pan": 0.0,
+  "gain_db": -1.0,
+  "stage": 3
+ },
+ {
+  "frame": 1202,
+  "time": 40.0667,
+  "sound": "WOOD_PLACE",
+  "var": 0,
+  "pan": 0.0,
+  "gain_db": -9
+ },
+ {
+  "frame": 1204,
+  "time": 40.1333,
+  "sound": "WOOD_LAND",
+  "var": 5,
+  "pan": -0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1206,
+  "time": 40.2,
+  "sound": "WOOD_LAND",
+  "var": 1,
+  "pan": 0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1215,
+  "time": 40.5,
+  "sound": "LOG_SPLIT",
+  "var": 10,
+  "pan": 0.0,
+  "gain_db": -1.0,
+  "stage": 3
+ },
+ {
+  "frame": 1224,
+  "time": 40.8,
+  "sound": "WOOD_PLACE",
+  "var": 1,
+  "pan": 0.0,
+  "gain_db": -9
+ },
+ {
+  "frame": 1228,
+  "time": 40.9333,
+  "sound": "WOOD_LAND",
+  "var": 5,
+  "pan": 0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1229,
+  "time": 40.9667,
+  "sound": "WOOD_LAND",
+  "var": 4,
+  "pan": -0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1236,
+  "time": 41.2,
+  "sound": "LOG_SPLIT",
+  "var": 11,
+  "pan": 0.0,
+  "gain_db": -1.0,
+  "stage": 3
+ },
+ {
+  "frame": 1245,
+  "time": 41.5,
+  "sound": "WOOD_PLACE",
+  "var": 0,
+  "pan": 0.0,
+  "gain_db": -9
+ },
+ {
+  "frame": 1251,
+  "time": 41.7,
+  "sound": "WOOD_LAND",
+  "var": 5,
+  "pan": -0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1251,
+  "time": 41.7,
+  "sound": "WOOD_LAND",
+  "var": 5,
+  "pan": 0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1256,
+  "time": 41.8667,
+  "sound": "LOG_SPLIT",
+  "var": 0,
+  "pan": 0.0,
+  "gain_db": -1.0,
+  "stage": 3
+ },
+ {
+  "frame": 1265,
+  "time": 42.1667,
+  "sound": "WOOD_PLACE",
+  "var": 1,
+  "pan": 0.0,
+  "gain_db": -9
+ },
+ {
+  "frame": 1268,
+  "time": 42.2667,
+  "sound": "WOOD_LAND",
+  "var": 5,
+  "pan": -0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1269,
+  "time": 42.3,
+  "sound": "WOOD_LAND",
+  "var": 3,
+  "pan": 0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1275,
+  "time": 42.5,
+  "sound": "LOG_SPLIT",
+  "var": 1,
+  "pan": 0.0,
+  "gain_db": -1.0,
+  "stage": 3
+ },
+ {
+  "frame": 1284,
+  "time": 42.8,
+  "sound": "WOOD_PLACE",
+  "var": 0,
+  "pan": 0.0,
+  "gain_db": -9
+ },
+ {
+  "frame": 1287,
+  "time": 42.9,
+  "sound": "WOOD_LAND",
+  "var": 5,
+  "pan": -0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1290,
+  "time": 43.0,
+  "sound": "WOOD_LAND",
+  "var": 1,
+  "pan": 0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1293,
+  "time": 43.1,
+  "sound": "LOG_SPLIT",
+  "var": 2,
+  "pan": 0.0,
+  "gain_db": 0.0,
+  "stage": 3
+ },
+ {
+  "frame": 1307,
+  "time": 43.5667,
+  "sound": "WOOD_LAND",
+  "var": 5,
+  "pan": -0.55,
+  "gain_db": -7
+ },
+ {
+  "frame": 1307,
+  "time": 43.5667,
+  "sound": "WOOD_LAND",
+  "var": 4,
+  "pan": 0.55,
+  "gain_db": -7
+ }
+]

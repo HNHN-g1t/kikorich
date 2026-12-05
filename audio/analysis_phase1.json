@@ -1,0 +1,178 @@
+[
+ {
+  "file": "BRANCH_CUT_01.mp3",
+  "dur": 2.0,
+  "peak_dbfs": -2.3,
+  "rms_dbfs": -33.0,
+  "crest_db": 30.8,
+  "lead_silence_ms": 294,
+  "attack_ms": 44.6,
+  "peak_at_ms": 372,
+  "decay20_ms": 63,
+  "decay40_ms": 274,
+  "noise_floor_db_re_peak": -91.6,
+  "transients": 1,
+  "transient_times_s": [
+   0.31
+  ],
+  "centroid_hz": 4668,
+  "bands_db": {
+   "sub<80": -8.7,
+   "low80-250": -16.5,
+   "lowmid250-1k": -14.7,
+   "mid1-4k": -5.8,
+   "high4-10k": -3.4,
+   "air>10k": -10.8
+  },
+  "bandwidth_hz": 16750,
+  "stereo_corr": 0.99
+ },
+ {
+  "file": "BRANCH_CUT_02.mp3",
+  "dur": 2.0,
+  "peak_dbfs": -2.6,
+  "rms_dbfs": -31.9,
+  "crest_db": 29.4,
+  "lead_silence_ms": 222,
+  "attack_ms": 62.7,
+  "peak_at_ms": 478,
+  "decay20_ms": 57,
+  "decay40_ms": 432,
+  "noise_floor_db_re_peak": -69.6,
+  "transients": 1,
+  "transient_times_s": [
+   0.41
+  ],
+  "centroid_hz": 2067,
+  "bands_db": {
+   "sub<80": -2.8,
+   "low80-250": -15.1,
+   "lowmid250-1k": -13.0,
+   "mid1-4k": -7.6,
+   "high4-10k": -7.3,
+   "air>10k": -14.5
+  },
+  "bandwidth_hz": 16690,
+  "stereo_corr": 0.28
+ },
+ {
+  "file": "LOG_SPLIT_01.mp3",
+  "dur": 2.0,
+  "peak_dbfs": 0.0,
+  "rms_dbfs": -29.3,
+  "crest_db": 29.4,
+  "lead_silence_ms": 7,
+  "attack_ms": 12.4,
+  "peak_at_ms": 40,
+  "decay20_ms": 53,
+  "decay40_ms": 160,
+  "noise_floor_db_re_peak": -82.9,
+  "transients": 1,
+  "transient_times_s": [
+   0.03
+  ],
+  "centroid_hz": 376,
+  "bands_db": {
+   "sub<80": -3.5,
+   "low80-250": -4.2,
+   "lowmid250-1k": -9.5,
+   "mid1-4k": -13.7,
+   "high4-10k": -17.9,
+   "air>10k": -24.9
+  },
+  "bandwidth_hz": 16334,
+  "stereo_corr": 0.28
+ },
+ {
+  "file": "LOG_SPLIT_02.mp3",
+  "dur": 2.0,
+  "peak_dbfs": -0.8,
+  "rms_dbfs": -31.1,
+  "crest_db": 30.2,
+  "lead_silence_ms": 48,
+  "attack_ms": 15.9,
+  "peak_at_ms": 71,
+  "decay20_ms": 41,
+  "decay40_ms": 123,
+  "noise_floor_db_re_peak": -82.0,
+  "transients": 1,
+  "transient_times_s": [
+   0.05
+  ],
+  "centroid_hz": 943,
+  "bands_db": {
+   "sub<80": -11.9,
+   "low80-250": -5.3,
+   "lowmid250-1k": -4.4,
+   "mid1-4k": -6.2,
+   "high4-10k": -14.9,
+   "air>10k": -21.9
+  },
+  "bandwidth_hz": 16577,
+  "stereo_corr": 0.66
+ },
+ {
+  "file": "SAW_PULL_01.mp3",
+  "dur": 3.0,
+  "peak_dbfs": -10.7,
+  "rms_dbfs": -31.9,
+  "crest_db": 21.1,
+  "lead_silence_ms": 272,
+  "attack_ms": 1128.3,
+  "peak_at_ms": 2705,
+  "decay20_ms": 48,
+  "decay40_ms": 238,
+  "noise_floor_db_re_peak": -45.3,
+  "transients": 9,
+  "transient_times_s": [
+   0.28,
+   0.85,
+   1.08,
+   1.31,
+   1.54,
+   1.78,
+   2.03,
+   2.26,
+   2.57
+  ],
+  "centroid_hz": 1292,
+  "bands_db": {
+   "sub<80": -8.9,
+   "low80-250": -14.4,
+   "lowmid250-1k": -4.1,
+   "mid1-4k": -4.1,
+   "high4-10k": -12.7,
+   "air>10k": -24.9
+  },
+  "bandwidth_hz": 16841,
+  "stereo_corr": 0.99
+ },
+ {
+  "file": "SAW_PUSH_01.mp3",
+  "dur": 5.0,
+  "peak_dbfs": -22.1,
+  "rms_dbfs": -39.4,
+  "crest_db": 17.2,
+  "lead_silence_ms": 130,
+  "attack_ms": 2458.4,
+  "peak_at_ms": 2935,
+  "decay20_ms": 145,
+  "decay40_ms": 1631,
+  "noise_floor_db_re_peak": -38.4,
+  "transients": 1,
+  "transient_times_s": [
+   0.3
+  ],
+  "centroid_hz": 1089,
+  "bands_db": {
+   "sub<80": -24.7,
+   "low80-250": -2.6,
+   "lowmid250-1k": -6.0,
+   "mid1-4k": -10.4,
+   "high4-10k": -9.7,
+   "air>10k": -23.1
+  },
+  "bandwidth_hz": 13930,
+  "stereo_corr": 0.94
+ }
+]
