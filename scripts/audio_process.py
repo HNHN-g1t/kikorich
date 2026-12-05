@@ -41,7 +41,7 @@ EQ = {
     'SAW_PUSH': 'highpass=f=80,equalizer=f=2500:t=q:w=1.0:g=1.0',
     'SAW_PULL': 'highpass=f=80,equalizer=f=1800:t=q:w=1.0:g=1.0',
     'TREE_FALL': 'highpass=f=28,equalizer=f=70:t=q:w=1.0:g=2.0',
-    'WOOD_LAND': 'highpass=f=90,equalizer=f=3200:t=q:w=0.8:g=3.5,equalizer=f=6500:t=q:w=1.0:g=1.5',   # bright hollow KARAN
+    'WOOD_LAND': 'highpass=f=70',
     'WOOD_STACK': 'highpass=f=70,equalizer=f=250:t=q:w=1.0:g=1.0',
 }
 # long one-shots whose event frame is where the sound STARTS (not its loudest hit)
@@ -49,10 +49,57 @@ START_ALIGNED = {'HORSE_CART', 'WHISKEY_POUR'}
 BEDS = {k for k, v in MAN.items() if not k.startswith('_') and (v.get('space') == 'bed' or v.get('loop'))}
 
 
+# ---- ASMR tone matching -------------------------------------------------------------------
+# Every take is measured in octave bands and gently EQ'd (zero-phase, smooth, bounded) toward a
+# "pleasant" target: body in the low mids, no piercing 2-5 kHz, smooth rolled-off highs.
+OCT = np.array([63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000], float)
+TARGET = {   # dB per octave band, relative (only the shape matters)
+    'wood':  [-14, -6, -2, 0, 0, -3, -8, -14, -24],   # PAKAAN, landings, stacking, axe: warm hollow wood
+    'crisp': [-22, -14, -8, -4, -1, -2, -5, -11, -22], # branch cut, twigs, small crack, match: crisp not shrill
+    'saw':   [-20, -12, -5, -1, 0, -2, -7, -13, -24],
+    'fire':  [-12, -5, -1, 0, -1, -5, -10, -17, -28],  # cozy crackle, no fizz
+}
+TONE = {
+    'LOG_SPLIT': 'wood', 'AXE_IMPACT': 'wood', 'WOOD_LAND': 'wood', 'WOOD_STACK': 'wood', 'WOOD_PLACE': 'wood',
+    'LOG_DROP': 'wood', 'LOG_THUD': 'wood', 'STOVE_LOAD': 'wood', 'TREE_FALL': 'wood',
+    'BRANCH_CUT': 'crisp', 'BRANCH_LAND': 'crisp', 'WOOD_CRACK_SMALL': 'crisp', 'MATCH_STRIKE': 'crisp',
+    'TREE_CRACK': 'crisp', 'SAW_PUSH': 'saw', 'SAW_PULL': 'saw', 'STOVE_FIRE': 'fire', 'FIRE_CATCH': 'fire',
+}
+
+
+def octave_levels(x):
+    m = x.mean(1)
+    P = np.abs(np.fft.rfft(m * np.hanning(len(m)))) ** 2
+    f = np.fft.rfftfreq(len(m), 1 / SR)
+    lv = []
+    for c in OCT:
+        b = (f >= c / 2 ** 0.5) & (f < c * 2 ** 0.5)
+        lv.append(10 * np.log10(P[b].sum() + 1e-20))
+    return np.array(lv)
+
+
+def tone_match(x, kind, strength=0.75, lo=-9.0, hi=4.0):
+    t = np.array(TARGET[kind], float)
+    m = octave_levels(x)
+    ref = slice(2, 7)                        # align on 250 Hz - 4 kHz so overall level is untouched
+    corr = (t - t[ref].mean()) - (m - m[ref].mean())
+    corr = np.clip(corr * strength, lo, hi)
+    n = len(x)
+    N = 1 << (n + SR // 10).bit_length()      # padding avoids wrap-around
+    f = np.fft.rfftfreq(N, 1 / SR)
+    lf = np.log2(np.maximum(f, 20))
+    g_db = np.interp(lf, np.log2(OCT), corr)  # smooth curve between octave points (flat beyond ends)
+    g = 10 ** (g_db / 20)
+    X = np.fft.rfft(x, N, axis=0)
+    return np.fft.irfft(X * g[:, None], N, axis=0)[:n]
+
+
 def decode(path, filt=None):
     cmd = ['ffmpeg', '-v', 'error', '-i', path]
     if filt:
-        cmd += ['-af', filt]
+        cmd += ['-af', filt + ',lowpass=f=15000']
+    else:
+        cmd += ['-af', 'lowpass=f=15000']
     cmd += ['-ac', '2', '-ar', str(SR), '-f', 'f32le', '-']
     b = subprocess.run(cmd, capture_output=True, check=True).stdout
     return np.frombuffer(b, dtype=np.float32).reshape(-1, 2).astype(np.float64)
@@ -78,6 +125,8 @@ def process(path):
     base = os.path.splitext(os.path.basename(path))[0]
     sid = base.rsplit('_', 1)[0]
     x = decode(path, EQ.get(sid))
+    if sid in TONE:
+        x = tone_match(x, TONE[sid])
     info = {'file': base + '.wav', 'id': sid, 'src': os.path.basename(path)}
     if sid in BEDS:
         rms = np.sqrt((x ** 2).mean())

@@ -25,6 +25,11 @@ ID_GAIN_DB = {'LOG_SPLIT': 6.0,     # the PAKAAN is the star: +6 dB over everyth
               'WOOD_LAND': 6.0,     # the KARAN of split pieces hitting the ground, right after each PAKAAN
               'STOVE_FIRE': 4.0}    # keep the closing fire at its old level after the overall trim
 MUTE = {'FOREST_AMBIENCE', 'EVENING_AMBIENCE', 'ROOM_TONE_EVENING'}   # no ambience beds (user decision)
+# takes left out of rotation by the pleasantness pass (audio/pleasant_scores.json):
+# gritty PAKAANs (roughness > 0.55), the two harshest branch cuts, the fizzier fire take
+EXCLUDE = {'LOG_SPLIT_07', 'LOG_SPLIT_09', 'LOG_SPLIT_10', 'LOG_SPLIT_11', 'LOG_SPLIT_12',
+           'BRANCH_CUT_06', 'BRANCH_CUT_07', 'BRANCH_LAND_02', 'STOVE_FIRE_02', 'WOOD_LAND_06'}
+PITCH_SEMI = 0.0                    # no resampling-based pitch variation (variety comes from take rotation)
 PEAK_TARGET_DB = -1.5               # whole mix is scaled so its peak sits here BEFORE the safety limiter
 
 
@@ -100,6 +105,7 @@ def limiter(x, ceil_db=-1.0):
 def main(clicks=False):
     idx_p = os.path.join(ROOT, 'audio', 'master', 'index.json')
     idx = json.load(open(idx_p)) if os.path.exists(idx_p) else {}
+    idx = {k: [t for t in v if t['file'][:-4] not in EXCLUDE] or v for k, v in idx.items()}
     cache = {}
     dry = np.zeros((N, 2))
     send_f = np.zeros((N, 2))
@@ -146,7 +152,7 @@ def main(clicks=False):
             y[-k:] *= np.linspace(1, 0, k)[:, None]
             onset = 0.0
         else:
-            y = pitch(x, 2 ** (rnd.uniform(-0.45, 0.45) / 12))   # about +-3 %
+            y = pitch(x, 2 ** (rnd.uniform(-PITCH_SEMI, PITCH_SEMI) / 12))
             onset = tk['onset_s']
         y = pan(y, e.get('pan', 0.0)) * g
         i0 = int(round((t - onset) * SR))
@@ -156,9 +162,9 @@ def main(clicks=False):
         seg = y[a - i0:b - i0]
         dry[a:b] += seg
         if SPACE.get(sid, 'forest') == 'room' or t >= INDOOR_FROM:
-            send_r[a:b] += seg * 0.22
+            send_r[a:b] += seg * 0.15
         else:
-            send_f[a:b] += seg * 0.16
+            send_f[a:b] += seg * 0.10
     if clicks:
         write(os.path.join(ROOT, 'audio', 'mix', 'sync_check.wav'), dry)
         print('sync_check.wav written,', len(EVENTS), 'events')

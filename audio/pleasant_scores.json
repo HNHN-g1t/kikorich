@@ -1,0 +1,597 @@
+{
+ "AXE_IMPACT_01": {
+  "harsh_db": -7.4,
+  "warm_db": 2.5,
+  "sharp": 10.89,
+  "rough": 0.329,
+  "tail_db": -61.6
+ },
+ "AXE_IMPACT_02": {
+  "harsh_db": -10.1,
+  "warm_db": 7.6,
+  "sharp": 11.51,
+  "rough": 0.434,
+  "tail_db": -64.6
+ },
+ "AXE_IMPACT_03": {
+  "harsh_db": -5.2,
+  "warm_db": -5.0,
+  "sharp": 9.93,
+  "rough": 0.42,
+  "tail_db": -67.4
+ },
+ "AXE_IMPACT_04": {
+  "harsh_db": -6.1,
+  "warm_db": 1.2,
+  "sharp": 10.68,
+  "rough": 0.278,
+  "tail_db": -59.0
+ },
+ "AXE_IMPACT_05": {
+  "harsh_db": -4.0,
+  "warm_db": -1.9,
+  "sharp": 10.98,
+  "rough": 0.463,
+  "tail_db": -65.5
+ },
+ "AXE_IMPACT_06": {
+  "harsh_db": -5.7,
+  "warm_db": 0.8,
+  "sharp": 10.78,
+  "rough": 0.385,
+  "tail_db": -63.9
+ },
+ "AXE_IMPACT_07": {
+  "harsh_db": -8.1,
+  "warm_db": 4.3,
+  "sharp": 10.64,
+  "rough": 0.404,
+  "tail_db": -62.6
+ },
+ "AXE_IMPACT_08": {
+  "harsh_db": -7.6,
+  "warm_db": 4.2,
+  "sharp": 11.3,
+  "rough": 0.413,
+  "tail_db": -65.1
+ },
+ "BRANCH_CUT_01": {
+  "harsh_db": -1.3,
+  "warm_db": -6.8,
+  "sharp": 18.58,
+  "rough": 0.361,
+  "tail_db": -61.5
+ },
+ "BRANCH_CUT_02": {
+  "harsh_db": -1.9,
+  "warm_db": -4.9,
+  "sharp": 17.31,
+  "rough": 0.178,
+  "tail_db": -58.3
+ },
+ "BRANCH_CUT_03": {
+  "harsh_db": -1.8,
+  "warm_db": -4.1,
+  "sharp": 14.61,
+  "rough": 0.467,
+  "tail_db": -66.3
+ },
+ "BRANCH_CUT_04": {
+  "harsh_db": -0.2,
+  "warm_db": -7.1,
+  "sharp": 16.92,
+  "rough": 0.453,
+  "tail_db": -66.1
+ },
+ "BRANCH_CUT_05": {
+  "harsh_db": -0.2,
+  "warm_db": -7.3,
+  "sharp": 15.12,
+  "rough": 0.37,
+  "tail_db": -63.6
+ },
+ "BRANCH_CUT_06": {
+  "harsh_db": 1.5,
+  "warm_db": -10.3,
+  "sharp": 17.39,
+  "rough": 0.266,
+  "tail_db": -61.2
+ },
+ "BRANCH_CUT_07": {
+  "harsh_db": 1.3,
+  "warm_db": -9.2,
+  "sharp": 17.55,
+  "rough": 0.181,
+  "tail_db": -60.5
+ },
+ "BRANCH_CUT_08": {
+  "harsh_db": -0.9,
+  "warm_db": -6.1,
+  "sharp": 18.05,
+  "rough": 0.166,
+  "tail_db": -61.3
+ },
+ "BRANCH_LAND_01": {
+  "harsh_db": -2.6,
+  "warm_db": -1.4,
+  "sharp": 18.84,
+  "rough": 0.393,
+  "tail_db": -50.5
+ },
+ "BRANCH_LAND_02": {
+  "harsh_db": 0.3,
+  "warm_db": -8.3,
+  "sharp": 21.09,
+  "rough": 0.134,
+  "tail_db": -54.6
+ },
+ "CHAIR_LEATHER_01": {
+  "harsh_db": -10.8,
+  "warm_db": 10.3,
+  "sharp": 15.87,
+  "rough": 0.316,
+  "tail_db": -39.5
+ },
+ "CHAIR_LEATHER_02": {
+  "harsh_db": -10.0,
+  "warm_db": 9.2,
+  "sharp": 16.01,
+  "rough": 0.213,
+  "tail_db": -39.8
+ },
+ "EVENING_AMBIENCE_01": {
+  "harsh_db": -18.6,
+  "warm_db": 8.3,
+  "sharp": 14.3,
+  "rough": 0.394,
+  "tail_db": -13.7
+ },
+ "EVENING_AMBIENCE_02": {
+  "harsh_db": -20.6,
+  "warm_db": 10.1,
+  "sharp": 14.97,
+  "rough": 0.407,
+  "tail_db": -16.8
+ },
+ "FIRE_CATCH_01": {
+  "harsh_db": -11.6,
+  "warm_db": 6.7,
+  "sharp": 14.13,
+  "rough": 0.473,
+  "tail_db": -60.0
+ },
+ "FIRE_CATCH_02": {
+  "harsh_db": -12.6,
+  "warm_db": 11.9,
+  "sharp": 17.17,
+  "rough": 0.4,
+  "tail_db": -27.0
+ },
+ "FOREST_AMBIENCE_01": {
+  "harsh_db": -11.9,
+  "warm_db": 7.8,
+  "sharp": 15.22,
+  "rough": 0.399,
+  "tail_db": -14.4
+ },
+ "FOREST_AMBIENCE_02": {
+  "harsh_db": -9.3,
+  "warm_db": 6.8,
+  "sharp": 14.71,
+  "rough": 0.409,
+  "tail_db": -14.5
+ },
+ "HORSE_CART_01": {
+  "harsh_db": -11.0,
+  "warm_db": 5.2,
+  "sharp": 9.91,
+  "rough": 0.351,
+  "tail_db": -41.1
+ },
+ "HORSE_CART_02": {
+  "harsh_db": -11.0,
+  "warm_db": 7.8,
+  "sharp": 7.33,
+  "rough": 0.386,
+  "tail_db": -20.1
+ },
+ "LOG_DROP_01": {
+  "harsh_db": -23.2,
+  "warm_db": 21.3,
+  "sharp": 14.52,
+  "rough": 0.396,
+  "tail_db": -59.6
+ },
+ "LOG_DROP_02": {
+  "harsh_db": -20.9,
+  "warm_db": 20.0,
+  "sharp": 14.94,
+  "rough": 0.195,
+  "tail_db": -57.7
+ },
+ "LOG_SPLIT_02": {
+  "harsh_db": -11.1,
+  "warm_db": 6.5,
+  "sharp": 10.16,
+  "rough": 0.441,
+  "tail_db": -55.4
+ },
+ "LOG_SPLIT_03": {
+  "harsh_db": -16.0,
+  "warm_db": 14.5,
+  "sharp": 11.21,
+  "rough": 0.343,
+  "tail_db": -65.8
+ },
+ "LOG_SPLIT_04": {
+  "harsh_db": -8.3,
+  "warm_db": 5.2,
+  "sharp": 13.14,
+  "rough": 0.407,
+  "tail_db": -63.1
+ },
+ "LOG_SPLIT_05": {
+  "harsh_db": -9.1,
+  "warm_db": 5.1,
+  "sharp": 12.81,
+  "rough": 0.403,
+  "tail_db": -58.6
+ },
+ "LOG_SPLIT_06": {
+  "harsh_db": -9.1,
+  "warm_db": 5.8,
+  "sharp": 13.99,
+  "rough": 0.444,
+  "tail_db": -66.2
+ },
+ "LOG_SPLIT_07": {
+  "harsh_db": -9.1,
+  "warm_db": 4.0,
+  "sharp": 12.28,
+  "rough": 0.595,
+  "tail_db": -56.1
+ },
+ "LOG_SPLIT_08": {
+  "harsh_db": -12.2,
+  "warm_db": 6.4,
+  "sharp": 12.63,
+  "rough": 0.289,
+  "tail_db": -66.9
+ },
+ "LOG_SPLIT_09": {
+  "harsh_db": -7.7,
+  "warm_db": 2.4,
+  "sharp": 12.66,
+  "rough": 0.564,
+  "tail_db": -64.7
+ },
+ "LOG_SPLIT_10": {
+  "harsh_db": -10.5,
+  "warm_db": 6.4,
+  "sharp": 11.42,
+  "rough": 0.623,
+  "tail_db": -63.6
+ },
+ "LOG_SPLIT_11": {
+  "harsh_db": -7.4,
+  "warm_db": 2.6,
+  "sharp": 12.74,
+  "rough": 0.586,
+  "tail_db": -64.3
+ },
+ "LOG_SPLIT_12": {
+  "harsh_db": -10.6,
+  "warm_db": 4.0,
+  "sharp": 12.77,
+  "rough": 0.618,
+  "tail_db": -63.6
+ },
+ "LOG_SPLIT_13": {
+  "harsh_db": -11.4,
+  "warm_db": 6.8,
+  "sharp": 12.85,
+  "rough": 0.463,
+  "tail_db": -61.8
+ },
+ "LOG_THUD_01": {
+  "harsh_db": -18.6,
+  "warm_db": 17.1,
+  "sharp": 17.05,
+  "rough": 0.227,
+  "tail_db": -51.5
+ },
+ "LOG_THUD_02": {
+  "harsh_db": -26.5,
+  "warm_db": 25.7,
+  "sharp": 16.22,
+  "rough": 0.241,
+  "tail_db": -60.4
+ },
+ "MATCH_STRIKE_01": {
+  "harsh_db": -9.3,
+  "warm_db": -9.3,
+  "sharp": 19.48,
+  "rough": 0.319,
+  "tail_db": -63.8
+ },
+ "MATCH_STRIKE_02": {
+  "harsh_db": -3.6,
+  "warm_db": -0.9,
+  "sharp": 15.75,
+  "rough": 0.548,
+  "tail_db": -49.7
+ },
+ "ROOM_TONE_EVENING_01": {
+  "harsh_db": -15.4,
+  "warm_db": 15.1,
+  "sharp": 14.5,
+  "rough": 0.507,
+  "tail_db": -14.8
+ },
+ "SAW_PULL_02": {
+  "harsh_db": -6.3,
+  "warm_db": -0.9,
+  "sharp": 15.05,
+  "rough": 0.195,
+  "tail_db": -53.8
+ },
+ "SAW_PULL_03": {
+  "harsh_db": -5.1,
+  "warm_db": -5.1,
+  "sharp": 15.79,
+  "rough": 0.221,
+  "tail_db": -48.1
+ },
+ "SAW_PULL_04": {
+  "harsh_db": -5.4,
+  "warm_db": -0.7,
+  "sharp": 15.6,
+  "rough": 0.228,
+  "tail_db": -46.7
+ },
+ "SAW_PULL_05": {
+  "harsh_db": -5.5,
+  "warm_db": 0.7,
+  "sharp": 15.86,
+  "rough": 0.21,
+  "tail_db": -41.0
+ },
+ "SAW_PUSH_02": {
+  "harsh_db": -4.1,
+  "warm_db": -0.7,
+  "sharp": 15.15,
+  "rough": 0.239,
+  "tail_db": -32.9
+ },
+ "SAW_PUSH_03": {
+  "harsh_db": -5.2,
+  "warm_db": 0.1,
+  "sharp": 15.78,
+  "rough": 0.209,
+  "tail_db": -27.9
+ },
+ "SAW_PUSH_04": {
+  "harsh_db": -5.2,
+  "warm_db": -2.4,
+  "sharp": 15.17,
+  "rough": 0.231,
+  "tail_db": -41.0
+ },
+ "SAW_PUSH_05": {
+  "harsh_db": -5.0,
+  "warm_db": -2.7,
+  "sharp": 16.16,
+  "rough": 0.214,
+  "tail_db": -53.1
+ },
+ "STOVE_DOOR_CLOSE_01": {
+  "harsh_db": -1.2,
+  "warm_db": -2.0,
+  "sharp": 12.21,
+  "rough": 0.33,
+  "tail_db": -60.2
+ },
+ "STOVE_DOOR_CLOSE_02": {
+  "harsh_db": -0.8,
+  "warm_db": -4.0,
+  "sharp": 12.03,
+  "rough": 0.381,
+  "tail_db": -66.0
+ },
+ "STOVE_DOOR_OPEN_01": {
+  "harsh_db": -2.7,
+  "warm_db": -9.0,
+  "sharp": 15.63,
+  "rough": 0.405,
+  "tail_db": -65.5
+ },
+ "STOVE_DOOR_OPEN_02": {
+  "harsh_db": -3.5,
+  "warm_db": -8.6,
+  "sharp": 14.15,
+  "rough": 0.21,
+  "tail_db": -61.1
+ },
+ "STOVE_FIRE_01": {
+  "harsh_db": -7.5,
+  "warm_db": 5.7,
+  "sharp": 29.78,
+  "rough": 0.457,
+  "tail_db": -29.7
+ },
+ "STOVE_FIRE_02": {
+  "harsh_db": -4.9,
+  "warm_db": 4.3,
+  "sharp": 29.43,
+  "rough": 0.444,
+  "tail_db": -29.7
+ },
+ "STOVE_LOAD_01": {
+  "harsh_db": -3.5,
+  "warm_db": -6.2,
+  "sharp": 11.75,
+  "rough": 0.308,
+  "tail_db": -64.9
+ },
+ "STOVE_LOAD_02": {
+  "harsh_db": -8.7,
+  "warm_db": 4.3,
+  "sharp": 10.72,
+  "rough": 0.324,
+  "tail_db": -64.3
+ },
+ "STOVE_LOAD_03": {
+  "harsh_db": -1.1,
+  "warm_db": -5.4,
+  "sharp": 12.33,
+  "rough": 0.241,
+  "tail_db": -61.7
+ },
+ "TREE_CRACK_01": {
+  "harsh_db": -4.2,
+  "warm_db": -2.9,
+  "sharp": 17.65,
+  "rough": 0.28,
+  "tail_db": -55.3
+ },
+ "TREE_CRACK_02": {
+  "harsh_db": -5.2,
+  "warm_db": -1.1,
+  "sharp": 18.21,
+  "rough": 0.343,
+  "tail_db": -57.0
+ },
+ "TREE_FALL_01": {
+  "harsh_db": -21.4,
+  "warm_db": 20.0,
+  "sharp": 9.7,
+  "rough": 0.301,
+  "tail_db": -79.5
+ },
+ "TREE_FALL_02": {
+  "harsh_db": -9.7,
+  "warm_db": 8.4,
+  "sharp": 16.6,
+  "rough": 0.426,
+  "tail_db": -55.3
+ },
+ "TREE_FALL_03": {
+  "harsh_db": -19.2,
+  "warm_db": 18.6,
+  "sharp": 14.46,
+  "rough": 0.276,
+  "tail_db": -74.3
+ },
+ "WHISKEY_POUR_01": {
+  "harsh_db": -2.9,
+  "warm_db": -7.8,
+  "sharp": 15.68,
+  "rough": 0.352,
+  "tail_db": -58.6
+ },
+ "WHISKEY_POUR_02": {
+  "harsh_db": -3.6,
+  "warm_db": -1.3,
+  "sharp": 14.33,
+  "rough": 0.438,
+  "tail_db": -58.8
+ },
+ "WOOD_CRACK_SMALL_01": {
+  "harsh_db": -7.1,
+  "warm_db": 1.6,
+  "sharp": 18.07,
+  "rough": 0.251,
+  "tail_db": -65.4
+ },
+ "WOOD_CRACK_SMALL_02": {
+  "harsh_db": -10.1,
+  "warm_db": 7.7,
+  "sharp": 19.09,
+  "rough": 0.509,
+  "tail_db": -58.3
+ },
+ "WOOD_LAND_01": {
+  "harsh_db": -8.4,
+  "warm_db": -3.3,
+  "sharp": 14.62,
+  "rough": 0.384,
+  "tail_db": -63.0
+ },
+ "WOOD_LAND_02": {
+  "harsh_db": -10.2,
+  "warm_db": -0.6,
+  "sharp": 14.35,
+  "rough": 0.286,
+  "tail_db": -65.5
+ },
+ "WOOD_LAND_03": {
+  "harsh_db": -6.5,
+  "warm_db": -1.6,
+  "sharp": 15.91,
+  "rough": 0.269,
+  "tail_db": -60.5
+ },
+ "WOOD_LAND_04": {
+  "harsh_db": -7.8,
+  "warm_db": 0.0,
+  "sharp": 14.91,
+  "rough": 0.368,
+  "tail_db": -63.8
+ },
+ "WOOD_LAND_05": {
+  "harsh_db": -9.1,
+  "warm_db": -0.4,
+  "sharp": 14.91,
+  "rough": 0.264,
+  "tail_db": -65.5
+ },
+ "WOOD_LAND_06": {
+  "harsh_db": -9.1,
+  "warm_db": -1.8,
+  "sharp": 15.9,
+  "rough": 0.449,
+  "tail_db": -62.2
+ },
+ "WOOD_PLACE_01": {
+  "harsh_db": -23.3,
+  "warm_db": 22.8,
+  "sharp": 8.13,
+  "rough": 0.447,
+  "tail_db": -63.3
+ },
+ "WOOD_PLACE_02": {
+  "harsh_db": -24.2,
+  "warm_db": 20.9,
+  "sharp": 9.95,
+  "rough": 0.252,
+  "tail_db": -62.3
+ },
+ "WOOD_STACK_01": {
+  "harsh_db": -16.5,
+  "warm_db": 8.0,
+  "sharp": 13.71,
+  "rough": 0.484,
+  "tail_db": -59.8
+ },
+ "WOOD_STACK_02": {
+  "harsh_db": -19.6,
+  "warm_db": 15.7,
+  "sharp": 16.5,
+  "rough": 0.329,
+  "tail_db": -62.0
+ },
+ "WOOD_STACK_03": {
+  "harsh_db": -16.8,
+  "warm_db": 7.5,
+  "sharp": 13.07,
+  "rough": 0.283,
+  "tail_db": -56.4
+ },
+ "WOOD_STACK_04": {
+  "harsh_db": -15.9,
+  "warm_db": 7.7,
+  "sharp": 16.79,
+  "rough": 0.407,
+  "tail_db": -61.9
+ }
+}
