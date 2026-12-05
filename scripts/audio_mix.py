@@ -20,6 +20,10 @@ MAN = json.load(open(os.path.join(ROOT, 'audio', 'sound_manifest.json')))
 SPACE = {k: v.get('space', 'forest') for k, v in MAN.items() if not k.startswith('_')}
 SPACE.update({'ROOM_TONE_EVENING': 'room'})
 INDOOR_FROM = 1500 / FPS
+# per-sound gain trims on top of each event's gain_db (mix balance decisions)
+ID_GAIN_DB = {'LOG_SPLIT': 6.0,     # the PAKAAN is the star: +6 dB over everything else
+              'STOVE_FIRE': 4.0}    # keep the closing fire at its old level after the overall trim
+PEAK_TARGET_DB = -1.5               # whole mix is scaled so its peak sits here BEFORE the safety limiter
 
 
 def load(path):
@@ -103,7 +107,7 @@ def main(clicks=False):
     for e in EVENTS:
         sid = e['sound']
         t = e['frame'] / FPS
-        g = 10 ** (e.get('gain_db', 0) / 20)
+        g = 10 ** ((e.get('gain_db', 0) + ID_GAIN_DB.get(sid, 0.0)) / 20)
         if clicks:
             n = int(0.02 * SR)
             c = np.sin(2 * math.pi * (1500 if sid in ('LOG_SPLIT', 'AXE_IMPACT') else 900) * np.arange(n) / SR)
@@ -175,6 +179,10 @@ def main(clicks=False):
     # ending: everything but the fire fades during the last 0.8 s of picture; fire tail fades after
     pk = np.abs(mix).max()
     print(f'pre-limit peak {20*math.log10(max(pk,1e-9)):.2f} dBFS')
+    # scale the whole mix down (never up) so transients are not squashed by the limiter
+    trim = min(1.0, 10 ** (PEAK_TARGET_DB / 20) / max(pk, 1e-9))
+    mix *= trim
+    print(f'mix trim {20*math.log10(trim):.2f} dB')
     mix = limiter(mix, -1.0)
     out = os.path.join(ROOT, 'audio', 'mix', 'kikorich_mix_48k24.wav')
     os.makedirs(os.path.dirname(out), exist_ok=True)
