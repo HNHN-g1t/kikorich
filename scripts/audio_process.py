@@ -41,7 +41,7 @@ EQ = {
     'SAW_PUSH': 'highpass=f=80,equalizer=f=2500:t=q:w=1.0:g=1.0',
     'SAW_PULL': 'highpass=f=80,equalizer=f=1800:t=q:w=1.0:g=1.0',
     'TREE_FALL': 'highpass=f=28,equalizer=f=70:t=q:w=1.0:g=2.0',
-    'WOOD_LAND': 'highpass=f=70,equalizer=f=3000:t=q:w=1.0:g=1.0',
+    'WOOD_LAND': 'highpass=f=90,equalizer=f=3200:t=q:w=0.8:g=3.5,equalizer=f=6500:t=q:w=1.0:g=1.5',   # bright hollow KARAN
     'WOOD_STACK': 'highpass=f=70,equalizer=f=250:t=q:w=1.0:g=1.0',
 }
 # long one-shots whose event frame is where the sound STARTS (not its loudest hit)

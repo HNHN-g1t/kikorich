@@ -22,7 +22,9 @@ SPACE.update({'ROOM_TONE_EVENING': 'room'})
 INDOOR_FROM = 1500 / FPS
 # per-sound gain trims on top of each event's gain_db (mix balance decisions)
 ID_GAIN_DB = {'LOG_SPLIT': 6.0,     # the PAKAAN is the star: +6 dB over everything else
+              'WOOD_LAND': 6.0,     # the KARAN of split pieces hitting the ground, right after each PAKAAN
               'STOVE_FIRE': 4.0}    # keep the closing fire at its old level after the overall trim
+MUTE = {'FOREST_AMBIENCE', 'EVENING_AMBIENCE', 'ROOM_TONE_EVENING'}   # no ambience beds (user decision)
 PEAK_TARGET_DB = -1.5               # whole mix is scaled so its peak sits here BEFORE the safety limiter
 
 
@@ -106,6 +108,8 @@ def main(clicks=False):
     rnd = random.Random(2026)
     for e in EVENTS:
         sid = e['sound']
+        if sid in MUTE:
+            continue
         t = e['frame'] / FPS
         g = 10 ** ((e.get('gain_db', 0) + ID_GAIN_DB.get(sid, 0.0)) / 20)
         if clicks:
@@ -161,6 +165,8 @@ def main(clicks=False):
         return
     # ambience beds (forest 0-50 s, evening/room 50 s-end) with crossfade at the scene change
     for sid, t0, t1, gdb in (('FOREST_AMBIENCE', 0.0, 50.6, 0.0), ('EVENING_AMBIENCE', 49.6, DUR, -8.0)):
+        if sid in MUTE:
+            continue
         takes = idx.get(sid, [])
         if not takes:
             missing[sid] = missing.get(sid, 0) + 1
