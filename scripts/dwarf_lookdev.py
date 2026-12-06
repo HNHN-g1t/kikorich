@@ -39,8 +39,44 @@ def mat(name, color, rough=0.85, spec=0.15, sss=0.0):
         b.inputs['Subsurface Weight'].default_value = sss
         b.inputs['Subsurface Radius'].default_value = (0.3, 0.12, 0.08)
         b.inputs['Subsurface Scale'].default_value = 0.05
+    clay(m, b)
     MATS[name] = m
     return m
+
+
+def clay(m, b, strength=0.35):
+    nt = m.node_tree
+    N, L = nt.nodes, nt.links
+    tc = N.new('ShaderNodeTexCoord')
+    lump = N.new('ShaderNodeTexNoise'); lump.inputs['Scale'].default_value = 9.0
+    lump.inputs['Detail'].default_value = 2.0; lump.inputs['Roughness'].default_value = 0.5
+    smudge = N.new('ShaderNodeTexVoronoi'); smudge.inputs['Scale'].default_value = 34.0
+    prints = N.new('ShaderNodeTexWave'); prints.wave_type = 'RINGS'
+    prints.inputs['Scale'].default_value = 22.0; prints.inputs['Distortion'].default_value = 6.0
+    prints.inputs['Detail'].default_value = 1.0
+    for t in (lump, smudge, prints):
+        L.new(tc.outputs['Object'], t.inputs['Vector'])
+    m1 = N.new('ShaderNodeMath'); m1.operation = 'MULTIPLY_ADD'
+    L.new(smudge.outputs['Distance'], m1.inputs[0]); m1.inputs[1].default_value = 0.6
+    L.new(lump.outputs['Fac'], m1.inputs[2])
+    m2 = N.new('ShaderNodeMath'); m2.operation = 'MULTIPLY_ADD'
+    L.new(prints.outputs['Fac'], m2.inputs[0]); m2.inputs[1].default_value = 0.12
+    L.new(m1.outputs[0], m2.inputs[2])
+    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = strength
+    bump.inputs['Distance'].default_value = 0.004
+    L.new(m2.outputs[0], bump.inputs['Height'])
+    L.new(bump.outputs['Normal'], b.inputs['Normal'])
+    # tone wobble +-5 % (hand-mixed clay is never perfectly even)
+    col = b.inputs['Base Color'].default_value[:]
+    mix = N.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'
+    mr = N.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = 0.93; mr.inputs['To Max'].default_value = 1.05
+    L.new(lump.outputs['Fac'], mr.inputs['Value'])
+    mix.inputs['Factor'].default_value = 1.0
+    mix.inputs['A'].default_value = col
+    L.new(mr.outputs['Result'], mix.inputs['B'])
+    L.new(mix.outputs['Result'], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = min(b.inputs['Roughness'].default_value, 0.7)
+    b.inputs['Specular IOR Level'].default_value = max(b.inputs['Specular IOR Level'].default_value, 0.25)
 
 
 def put(o, m=None, sub=2, parent=None, smooth=True):
@@ -174,43 +210,156 @@ sphere('pom', (0, 0.03, 0.27), (0.065, 0.065, 0.06), mat('cuff', '#B8392F'), hea
 # beard braid bead
 cyl('bead', (0, -0.16, -0.46), 0.04, 0.05, GOLD, head)
 
-# arms: shoulder pivots, both hands on the axe handle
-POSES = {'raise': dict(arm=R(-170), head=R(10), body=R(-10), axe=R(-35)),    # wind-up, axe cocked behind the head
-         'hit':   dict(arm=R(-92), head=R(-16), body=R(14), axe=R(8))}     # contact: PAKAAN
+# arms: shoulder -> elbow -> hand, driven by 2-bone IK onto two grips on the axe haft.
+from mathutils import Vector, Matrix
+L1, L2 = 0.21, 0.21                      # upper arm, forearm (to hand centre)
 sh = empty('shoulders', (0, 0, 0.53), (0, 0, 0), root)
-arms = []
-for s_ in (-1, 1):
-    a = empty(f'arm{s_}', (s_ * 0.24, 0, 0), (0, s_ * R(26), 0), sh)
-    a.rotation_mode = 'YXZ'      # inward tilt first, then the swing
-    cyl(f'upper{s_}', (0, 0, -0.14), 0.06, 0.28, TUNIC, a)
-    sphere(f'hand{s_}', (0, 0, -0.32), (0.065, 0.065, 0.065), SKIN, a)
-    arms.append(a)
 head.parent = sh
 head.location = (0, 0, 0.19)
-axe = empty('axe', (-0.05, 0, -0.30), (0, R(-26), 0), arms[1])
-cyl('haft', (0, 0, -0.2), 0.022, 0.62, HANDLE, axe)
-bpy.ops.mesh.primitive_cube_add(location=(0, -0.06, -0.47))
-hd = bpy.context.object
-hd.scale = (0.035, 0.12, 0.07)
-put(hd, STEEL, 0, axe, smooth=False)
-bv = hd.modifiers.new('bev', 'BEVEL'); bv.width = 0.02; bv.segments = 3
+arms, elbows = [], []
+for s_ in (-1, 1):
+    a = empty(f'arm{s_}', (s_ * 0.24, 0, 0), parent=sh)
+    sphere(f'shoulder{s_}', (0, 0, 0), (0.07, 0.07, 0.07), TUNIC, a)
+    cyl(f'upper{s_}', (0, 0, -L1 / 2), 0.06, L1, TUNIC, a)
+    e = empty(f'elbow{s_}', (0, 0, -L1), parent=a)
+    sphere(f'elb{s_}', (0, 0, 0), (0.058, 0.058, 0.058), TUNIC, e)
+    cyl(f'fore{s_}', (0, 0, -L2 / 2), 0.055, L2, TUNIC, e)
+    sphere(f'hand{s_}', (0, 0, -L2), (0.066, 0.066, 0.066), SKIN, e)
+    arms.append(a); elbows.append(e)
+axe = empty('axe', parent=sh)
+cyl('haft', (0, 0, -0.17), 0.022, 0.72, HANDLE, axe)     # spans +0.19 .. -0.53 (grip at 0)
+# head: short poll, waisted neck, long flaring blade (edge 0.29 m out from the haft)
+prof = [(0.05, -0.035), (0.05, 0.035), (-0.02, 0.04), (-0.12, 0.06), (-0.27, 0.11), (-0.29, 0.02),
+        (-0.27, -0.13), (-0.12, -0.08), (-0.02, -0.04)]
+bm = bmesh.new()
+for y, z in prof:
+    t = 0.032 if y > -0.03 else 0.032 * max(0.15, 1 + (y + 0.03) / 0.26 * 0.85)
+    for sx in (-1, 1):
+        bm.verts.new((sx * t, y, z))
+bmesh.ops.convex_hull(bm, input=bm.verts)
+me = bpy.data.meshes.new('axehead'); bm.to_mesh(me)
+hd = bpy.data.objects.new('axehead', me); sc.collection.objects.link(hd)
+hd.parent = axe; hd.location = (0, 0, -0.5)
+me.materials.append(STEEL)
+bv = hd.modifiers.new('bev', 'BEVEL'); bv.width = 0.006; bv.segments = 2
 hd.modifiers.new('w', 'WEIGHTED_NORMAL')
-edge = empty('edge', (0, -0.18, -0.47), parent=axe)       # cutting edge point
+edge = empty('edge', (0, -0.29, -0.5), parent=axe)       # cutting edge point
+GRIP_L = 0.13                                            # front (left) hand this far up the haft
+
+
+def frame(pos, zdir, ydir):
+    z = (-zdir).normalized()
+    x = ydir.cross(z).normalized()
+    y = z.cross(x)
+    m = Matrix((x, y, z)).transposed().to_4x4()
+    m.translation = pos
+    return m
+
+
+def ik(k, target):
+    a, e = arms[k], elbows[k]
+    S = a.matrix_world.translation.copy()
+    d = target - S
+    L = min(d.length, L1 + L2 - 1e-4)
+    over = d.length - L
+    dn = d.normalized()
+    sx = -1 if k == 0 else 1
+    pole = Vector((sx, 0.15, -0.55)).normalized()        # elbows out and down
+    pole = (pole - dn * pole.dot(dn)).normalized()
+    ca = (L1 * L1 + L * L - L2 * L2) / (2 * L1 * L)
+    ang = math.acos(max(-1, min(1, ca)))
+    E = S + (dn * math.cos(ang) + pole * math.sin(ang)) * L1
+    H = S + dn * L
+    a.matrix_world = frame(S, E - S, pole)
+    bpy.context.view_layer.update()
+    e.matrix_world = frame(E, H - E, pole)
+    return over
 
 
 def set_pose(P):
+    """P: body, head (rad); g = right-hand grip (x,y,z in shoulder space); phi = haft elevation from forward
+    (rad, 0 = pointing forward, 90 = up); yaw (rad)"""
     sh.rotation_euler = (P['body'], 0, 0)
     head.rotation_euler = (P['head'], 0, 0)
-    for a in arms:
-        a.rotation_euler.x = P['arm']
-    axe.rotation_euler.x = P['axe']
     bpy.context.view_layer.update()
+    phi, yaw = P['phi'], P['yaw']
+    D = Vector((math.sin(yaw), -math.cos(phi) * math.cos(yaw), math.sin(phi) * math.cos(yaw))).normalized()
+    B = Vector((0, -math.sin(phi), -math.cos(phi)))
+    B = (B - D * B.dot(D)).normalized()
+    G = sh.matrix_world @ Vector(P['g'])
+    axe.matrix_world = frame(G, D, -B)
+    bpy.context.view_layer.update()
+    over = ik(1, G) + ik(0, G + D * P.get('gl', GRIP_L))
+    bpy.context.view_layer.update()
+    return over
 
+
+def clearance():
+    """smallest gap (m) between any arm part and the head (face + cap ~0.235 m)"""
+    hc = bpy.data.objects['face'].matrix_world.translation
+    gap = 9
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and o.name.startswith(('upper', 'fore', 'elb', 'hand')):
+            half = 0.08 if o.name.startswith(('upper', 'fore')) else 0.0
+            for z in (-half, 0, half):
+                p = o.matrix_world @ Vector((0, 0, z))
+                gap = min(gap, (p - hc).length - 0.22 - 0.06)
+    return gap
+
+
+POSES = {'raise': dict(body=R(-8.5), head=R(2.0), g=(0.200, 0.150, 0.100), phi=R(116.2), yaw=R(18.0), gl=-0.160),
+         'hit':   dict(body=R(7.1), head=R(-14.3), g=(-0.054, -0.125, -0.197), phi=R(44.3), yaw=R(6.0), gl=0.130)}
+T_HIT = Vector((0.0, -0.66, 0.46))
+
+if os.environ.get('SOLVE'):
+    import random
+    rnd = random.Random(int(os.environ.get('SEED', 3)))
+    face = bpy.data.objects['face']
+
+    def cost(P, kind):
+        over = set_pose(P)
+        c = 60 * over + 30 * max(0, 0.04 - clearance())
+        e = edge.matrix_world.translation
+        hc = face.matrix_world.translation
+        if kind == 'raise':
+            c += 8 * max(0, hc.z + 0.28 - e.z)          # blade high above the head
+            c += 8 * max(0, 0.0 - e.y)                  # cocked back behind the head
+            c += 3 * abs(e.x)
+        else:
+            c += 40 * (e - T_HIT).length
+        return c
+
+    LIM = {'raise': {'body': (-12, -2), 'head': (2, 12), 'phi': (95, 175), 'yaw': (-20, 20)},
+           'hit': {'body': (6, 16), 'head': (-22, -8), 'phi': (-40, 60), 'yaw': (-20, 20)}}
+    GLIM = {'raise': ((-0.1, 0.45), (-0.45, 0.15), (0.1, 0.5)), 'hit': ((-0.15, 0.15), (-0.5, -0.05), (-0.3, 0.2))}
+    for kind in ('raise', 'hit'):
+        lim = LIM[kind]
+        best = dict(POSES[kind]); bc = cost(best, kind)
+        for it in range(3000):
+            sg = 0.5 if it < 1000 else (0.2 if it < 2000 else 0.06)
+            P = {k: (tuple(v + rnd.gauss(0, sg * 0.3) for v in best[k]) if k == 'g' else best[k] + rnd.gauss(0, sg))
+                 for k in best}
+            for k, (lo, hi) in lim.items():
+                P[k] = max(R(lo), min(R(hi), P[k]))
+            if 'gl' in P:
+                P['gl'] = max(-0.16, min(0.16, P['gl']))
+            P['g'] = tuple(max(lo, min(hi, v)) for v, (lo, hi) in zip(P['g'], GLIM[kind]))
+            c = cost(P, kind)
+            if c < bc:
+                best, bc = P, c
+        over = set_pose(best)
+        print('SOLVED', kind, f'cost {bc:.3f} reach_over {over:.3f} clear {clearance():.3f}',
+              'edge', tuple(round(v, 3) for v in edge.matrix_world.translation))
+        print(f"    '{kind}': dict(body=R({math.degrees(best['body']):.1f}), head=R({math.degrees(best['head']):.1f}), "
+              f"g=({best['g'][0]:.3f}, {best['g'][1]:.3f}, {best['g'][2]:.3f}), phi=R({math.degrees(best['phi']):.1f}), "
+              f"yaw=R({math.degrees(best['yaw']):.1f}), gl={best.get('gl', GRIP_L):.3f}),")
+    raise SystemExit
 
 set_pose(POSES['hit'])
 HIT = edge.matrix_world.translation.copy()      # where the edge meets the log -> place the block there
 print('edge at hit', tuple(round(v, 3) for v in HIT))
 set_pose(POSES[pose])
+print('arm-head clearance (m):', round(clearance(), 3))
 
 # ---------------------------------------------------------------- chopping block + log + split pieces
 LOGH = 0.2
@@ -225,47 +374,109 @@ else:
     for s in (-1, 1):   # the two halves just after the split, tipping apart
         half_log(f'half{s}', (BLK[0] + s * 0.075, BLK[1], BH + LOGH / 2 + 0.015), 0.135, LOGH,
                  (0, R(s * 22), R(-90 if s < 0 else 90)))
-for i, (x, y, rz) in enumerate([(0.55, -0.45, 20), (0.62, -0.62, 70), (-0.58, -0.5, -30), (-0.5, -0.75, 10)]):
-    cyl(f'piece{i}', (x, y, 0.06), 0.07, 0.24, WOOD, None, rot=(R(90), 0, R(rz)), v=6)
-# woodpile behind
-for row in range(3):
-    for i in range(6 - row):
-        x = -0.95 + i * 0.16 + row * 0.08
-        cyl(f'pile{row}_{i}', (x, 0.75, 0.08 + row * 0.14), 0.075, 0.5, BARK, None, rot=(R(90), 0, 0))
-        cyl(f'pilef{row}_{i}', (x, 0.495, 0.08 + row * 0.14), 0.068, 0.01, WOOD, None, rot=(R(90), 0, 0), sub=0)
+# split firewood that already flew off the block
+for i, (x, y, rz) in enumerate([(0.55, -0.45, 20), (0.62, -0.72, 70), (-0.58, -0.5, -30), (-0.45, -0.95, 10)]):
+    half_log(f'piece{i}', (x, y, 0.07), 0.12, 0.2, (R(90), 0, R(rz)))
 
-# ---------------------------------------------------------------- set: grass island, rounded trees, path
-bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=6, depth=0.2, location=(0, 0, -0.1))
+
+def round_log(name, loc, r, h, upright, rz):
+    """short bucked round: bark sides, pale end grain + a ring"""
+    rot = (0, 0, R(rz)) if upright else (R(90), 0, R(rz))
+    o = cyl(name, loc, r, h, BARK, None, rot=rot)
+    for sgn in ((1,) if upright else (1, -1)):
+        cyl(name + f'_end{sgn}', (0, 0, sgn * (h / 2 + 0.002)), r * 0.9, 0.006, WOOD, o, sub=0)
+        cyl(name + f'_ring{sgn}', (0, 0, sgn * (h / 2 + 0.005)), r * 0.35, 0.004, RING, o, sub=0)
+    return o
+
+
+import random as _r
+rr = _r.Random(5)
+spots = [(1.25, -0.2), (1.55, 0.55), (-1.3, 0.25), (-1.6, -0.55), (0.95, -1.35), (-1.0, -1.45), (1.9, -0.9),
+         (-0.3, 1.5), (0.6, 1.35), (-1.9, 0.95), (2.1, 0.2), (-0.15, -1.75)]
+for i, (x, y) in enumerate(spots):
+    r = rr.uniform(0.12, 0.17)
+    up = rr.random() < 0.35
+    h = rr.uniform(0.17, 0.26)
+    round_log(f'round{i}', (x, y, h / 2 if up else r * 0.98), r, h, up, rr.uniform(0, 180))
+# little stacked woodpile at the clearing's edge
+for row in range(3):
+    for i in range(5 - row):
+        x = -1.25 + i * 0.16 + row * 0.08
+        cyl(f'pile{row}_{i}', (x, 1.05, 0.08 + row * 0.14), 0.075, 0.45, BARK, None, rot=(R(90), 0, 0))
+        cyl(f'pilef{row}_{i}', (x, 0.822, 0.08 + row * 0.14), 0.068, 0.01, WOOD, None, rot=(R(90), 0, 0), sub=0)
+
+# ---------------------------------------------------------------- set: a small sunny clearing deep in the forest
+FLOOR = mat('floor', '#5E7A4A', 0.95, 0.05)
+MOSS = mat('moss', '#7FA65E', 0.95, 0.05)
+PINE = mat('pine', '#3F6B4A', 0.95, 0.05)
+PINE2 = mat('pine2', '#4F7D52', 0.95, 0.05)
+DEEP = mat('deep', '#2F4E3C', 0.95, 0.05)
+DTRUNK = mat('dtrunk', '#6E4A33', 0.95, 0.05)
+MUSH = mat('mush', '#E0614F', 0.8, 0.2)
+bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=14, depth=0.2, location=(0, 0, -0.1))
+put(bpy.context.object, FLOOR, 0)
+bpy.ops.mesh.primitive_circle_add(vertices=64, radius=3.4, fill_type='NGON', location=(0, 0, 0.001))
 put(bpy.context.object, GRASS, 0)
-bpy.ops.mesh.primitive_circle_add(vertices=48, radius=0.95, fill_type='NGON', location=(0, -0.45, 0.002))
+bpy.ops.mesh.primitive_circle_add(vertices=48, radius=1.05, fill_type='NGON', location=(0, -0.45, 0.003))
 put(bpy.context.object, PATH, 0)
-for i, (x, y, s) in enumerate([(-1.7, 2.6, 1.0), (1.9, 3.2, 1.25), (-0.4, 4.2, 1.4), (2.9, 1.4, 0.8), (-2.8, 1.6, 0.85)]):
-    cyl(f'trunk{i}', (x, y, 0.35 * s), 0.09 * s, 0.7 * s, TRUNK, None)
-    sphere(f'crown{i}', (x, y, 1.05 * s), (0.55 * s, 0.55 * s, 0.6 * s), LEAF if i % 2 else LEAF2, None, sub=2)
-    sphere(f'crown_b{i}', (x + 0.25 * s, y - 0.1, 0.85 * s), (0.35 * s, 0.35 * s, 0.35 * s), LEAF2 if i % 2 else LEAF, None, sub=2)
-for i, (x, y) in enumerate([(1.0, 0.3), (-1.2, -0.1), (0.9, 1.6), (-0.7, 1.9)]):
-    sphere(f'bush{i}', (x, y, 0.1), (0.22, 0.2, 0.17), LEAF2, None)
+tr = _r.Random(11)
+
+
+def pine(name, x, y, s, m):
+    cyl(name + '_t', (x, y, 0.45 * s), 0.1 * s, 0.9 * s, DTRUNK, None)
+    for k in range(3):
+        cyl(name + f'_c{k}', (x, y, (0.75 + k * 0.55) * s), (0.75 - k * 0.18) * s, 0.9 * s, m, None, r2=0.05 * s, sub=0, v=12)
+
+
+def round_tree(name, x, y, s, m):
+    cyl(name + '_t', (x, y, 0.7 * s), 0.12 * s, 1.4 * s, DTRUNK, None)
+    sphere(name + '_c', (x, y, 1.7 * s), (0.75 * s, 0.75 * s, 0.8 * s), m, None)
+    sphere(name + '_c2', (x + 0.35 * s, y - 0.2 * s, 1.35 * s), (0.45 * s, 0.45 * s, 0.45 * s), m, None)
+
+
+# ring of trees around the clearing, denser and darker further in
+n = 0
+for ring, (r0, cnt, sc0) in enumerate([(3.9, 18, 1.1), (5.3, 24, 1.4), (7.0, 32, 1.7), (9.2, 40, 2.0)]):
+    for k in range(cnt):
+        a = 2 * math.pi * (k + tr.uniform(-0.3, 0.3)) / cnt
+        rad = r0 + tr.uniform(-0.4, 0.5)
+        x, y = rad * math.cos(a), rad * math.sin(a)
+        if y < -1.2 and abs(x) < 3.5 and ring < 2:    # keep the camera side open
+            continue
+        s_ = sc0 * tr.uniform(0.8, 1.2)
+        m = [PINE2, PINE, PINE, DEEP][ring]
+        (pine if tr.random() < 0.65 else round_tree)(f'tree{n}', x, y, s_, m if tr.random() < 0.7 else [LEAF2, PINE2, PINE, DEEP][ring])
+        n += 1
+for i in range(14):   # bushes + mushrooms along the clearing edge
+    a = tr.uniform(0, 2 * math.pi); rad = tr.uniform(3.0, 3.6)
+    x, y = rad * math.cos(a), rad * math.sin(a)
+    if y < -1.5 and abs(x) < 2.5:
+        continue
+    sphere(f'bush{i}', (x, y, 0.12), (0.3, 0.26, 0.2), MOSS, None)
+for i, (x, y) in enumerate([(1.45, 0.95), (-1.6, -0.15), (0.35, 1.75), (-0.9, 1.3)]):
+    cyl(f'mstem{i}', (x, y, 0.04), 0.018, 0.08, WOOD, None)
+    sphere(f'mcap{i}', (x, y, 0.085), (0.05, 0.05, 0.03), MUSH, None)
 
 # ---------------------------------------------------------------- light, world, camera, look
 world = bpy.data.worlds.new('w')
 sc.world = world
 world.use_nodes = True
 bg = world.node_tree.nodes['Background']
-bg.inputs['Color'].default_value = hexc('#CFE8F2')
-bg.inputs['Strength'].default_value = 1.1
+bg.inputs['Color'].default_value = hexc('#A9CBB8')
+bg.inputs['Strength'].default_value = 0.7
 sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
 sc.collection.objects.link(sun)
-sun.data.energy = 3.2
+sun.data.energy = 3.6
 sun.data.angle = R(12)
 sun.data.color = (1.0, 0.96, 0.9)
-sun.rotation_euler = (R(50), R(-15), R(-35))
+sun.rotation_euler = (R(30), R(-10), R(-35))      # high sun: only the clearing is lit
 
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
 sc.collection.objects.link(cam)
 sc.camera = cam
-cam.data.lens = 60
-cam.location = tuple(map(float, os.environ.get('CAM', '2.25,-4.6,1.35').split(',')))
-tgt = empty('cam_tgt', (0.05, -0.2, 0.55))
+cam.data.lens = 42
+cam.location = tuple(map(float, os.environ.get('CAM', '2.4,-2.9,1.05').split(',')))
+tgt = empty('cam_tgt', (0.0, -0.3, 0.62))
 c = cam.constraints.new('TRACK_TO')
 c.target, c.track_axis, c.up_axis = tgt, 'TRACK_NEGATIVE_Z', 'UP_Y'
 cam.data.dof.use_dof = True
@@ -294,7 +505,7 @@ ls.select_crease = False
 if ls.linestyle is None:
     ls.linestyle = bpy.data.linestyles.new('outline')
 ls.linestyle.color = (0.22, 0.13, 0.09)
-ls.linestyle.thickness = 1.6
+ls.linestyle.thickness = 1.1
 
 os.makedirs(os.path.join(ROOT, 'blender'), exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, 'blender', 'dwarf.blend'))
