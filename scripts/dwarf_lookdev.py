@@ -199,7 +199,7 @@ for s in (-1, 1):
     sphere(f'cheek{s}', (s * 0.115, -0.16, -0.03), (0.035, 0.015, 0.024), CHEEK, head)
     sphere(f'eye{s}', (s * 0.075, -0.175, 0.04), (0.024, 0.016, 0.03), EYE, head)
     sphere(f'glint{s}', (s * 0.075 + 0.008, -0.19, 0.052), (0.007, 0.004, 0.008), WHITE, head, sub=1)
-    sphere(f'brow{s}', (s * 0.08, -0.17, 0.095), (0.06, 0.03, 0.028), BEARD, head, rot=(0, R(-s * 12), 0))
+    sphere(f'brow{s}', (s * 0.08, -0.165, 0.088), (0.055, 0.028, 0.024), BEARD, head, rot=(0, R(-s * 12), 0))
     sphere(f'ear{s}', (s * 0.195, 0, 0), (0.035, 0.04, 0.05), SKIN, head)
 # beard: big soft cloud, slightly pointed at the bottom
 sphere('beard', (0, -0.1, -0.2), (0.21, 0.13, 0.25), BEARD, head)
@@ -214,10 +214,10 @@ for s in (-1, 1):
     sphere(f'mous{s}', (s * 0.07, -0.205, -0.07), (0.085, 0.045, 0.04), BEARD, head, rot=(0, R(s * 20), 0))
     sphere(f'side{s}', (s * 0.16, -0.06, -0.08), (0.07, 0.09, 0.14), BEARD, head)
 # knit beanie with a folded cuff and a little pompom (dwarf, not garden gnome)
-sphere('cap', (0, 0.0, 0.095), (0.215, 0.21, 0.19), HAT, head)
-bpy.ops.mesh.primitive_torus_add(major_radius=0.2, minor_radius=0.045, location=(0, 0.0, 0.095), rotation=(R(-6), 0, 0))
+sphere('cap', (0, 0.0, 0.17), (0.205, 0.2, 0.15), HAT, head)   # sits on the crown, face stays skin-coloured
+bpy.ops.mesh.primitive_torus_add(major_radius=0.19, minor_radius=0.04, location=(0, 0.0, 0.12), rotation=(R(-6), 0, 0))
 put(bpy.context.object, mat('cuff', '#B8392F', 0.95, 0.05), 1, head)
-sphere('pom', (0, 0.03, 0.295), (0.065, 0.065, 0.06), mat('cuff', '#B8392F'), head)
+sphere('pom', (0, 0.03, 0.33), (0.065, 0.065, 0.06), mat('cuff', '#B8392F'), head)
 # beard braid bead
 # invisible smooth hull around tunic + belt + buckle; the beard drapes over it instead of sinking into the body
 hull = sphere('beard_hull', (0, -0.012, 0.42), (0.285, 0.258, 0.275), None, root)
