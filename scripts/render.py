@@ -3,7 +3,8 @@ frames: '120-419' or '150,200,350' (global frame numbers; output named f_####.pn
 import sys, os, time
 import bpy
 
-blend, outdir, pct, spp, frames = sys.argv[1:6]
+ARGV = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]   # also works via blender -b -P render.py -- ...
+blend, outdir, pct, spp, frames = ARGV[:5]
 bpy.ops.wm.open_mainfile(filepath=blend)
 sc = bpy.context.scene
 sc.render.resolution_percentage = int(pct)

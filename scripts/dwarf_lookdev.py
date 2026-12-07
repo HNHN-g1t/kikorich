@@ -8,9 +8,12 @@ import bpy
 import bmesh
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-pct = int(sys.argv[1]) if len(sys.argv) > 1 else 50
-spp = int(sys.argv[2]) if len(sys.argv) > 2 else 32
-pose = sys.argv[3] if len(sys.argv) > 3 else 'raise'
+# works both as `python3 dwarf_lookdev.py 50 32 hit` (bpy module) and
+# `blender -b -P dwarf_lookdev.py -- 50 32 hit` (Blender app, e.g. on Windows)
+ARGV = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
+pct = int(ARGV[0]) if len(ARGV) > 0 else 50
+spp = int(ARGV[1]) if len(ARGV) > 1 else 32
+pose = ARGV[2] if len(ARGV) > 2 else 'raise'
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene

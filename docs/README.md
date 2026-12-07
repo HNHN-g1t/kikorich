@@ -29,3 +29,10 @@
 ## サウンド同期
 各イベントは「道具が木に接触するフレーム」で記録。audio_process.py が各素材のアタック（ピーク比-12dB到達点）を検出し、
 audio_mix.py がそのアタックを接触フレームの時刻に一致させて配置する。`audio_mix.py --clicks` で同期確認用クリックを生成可能。
+
+## Windows / Blender アプリで実行する場合
+- スクリプトは `python3 xxx.py`（bpyモジュール）でも `blender -b -P scripts/xxx.py -- 引数` でも動く（`--` 以降を引数として読む）。
+  例：`blender -b -P scripts/dwarf_lookdev.py -- 100 128 hit`
+- GPUを使う場合はスクリプト内の `sc.cycles.device = 'CPU'` を `'GPU'` にし、Blenderのプリファレンスで CUDA/OptiX を有効化する。
+- `audio/master/` と `audio/mix/` はリポジトリに含まれない。`python scripts/audio_process.py`（numpy + ffmpeg が必要）で `audio/raw/` から再生成してから `scripts/asmr_pakan_karan.py` を実行する。
+- `scripts/assemble.sh` と `scripts/render_all.sh` は Linux の絶対パス（/home/user/kikorich）を含むので、Windows では読み替える。
