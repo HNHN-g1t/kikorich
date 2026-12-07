@@ -26,11 +26,18 @@ spp = int(ARGV[1]) if len(ARGV) > 1 else 256
 frames_arg = ARGV[2] if len(ARGV) > 2 else 'all'
 mode = ARGV[3] if len(ARGV) > 3 else 'all'
 FPS = int(os.environ.get('FPS', 30))
-EVENTS = os.path.join(ROOT, 'audio', 'mix', 'asmr_pakan_karan_events.json')
-AUDIO = os.path.join(ROOT, 'audio', 'mix', 'asmr_pakan_karan.m4a')
-OUTDIR = os.path.join(ROOT, 'render', 'dwarf_anim')
-MP4 = os.path.join(ROOT, 'render', 'dwarf_asmr.mp4')
-BLEND = os.path.join(ROOT, 'blender', 'dwarf_anim.blend')
+# ASMR=<name>  : audio/mix/<name>.m4a + <name>_events.json (from scripts/asmr_pakan_karan.py <cycles> <name>)
+# DURATION=s   : cut the clip to this length (default: the whole audio file)
+# CHOP=1       : no resting - he keeps chopping; the next log pops onto the block as soon as the axe is out
+# TAG=<t>      : output names get _<t>
+ASMR = os.environ.get('ASMR', 'asmr_pakan_karan')
+TAG = ('_' + os.environ['TAG']) if os.environ.get('TAG') else ''
+CHOP = bool(os.environ.get('CHOP'))
+EVENTS = os.path.join(ROOT, 'audio', 'mix', ASMR + '_events.json')
+AUDIO = os.path.join(ROOT, 'audio', 'mix', ASMR + '.m4a')
+OUTDIR = os.path.join(ROOT, 'render', 'dwarf_anim' + TAG)
+MP4 = os.path.join(ROOT, 'render', 'dwarf_asmr' + TAG + '.mp4')
+BLEND = os.path.join(ROOT, 'blender', 'dwarf_anim' + TAG + '.blend')
 R = math.radians
 
 # ---------------------------------------------------------------- base scene (characters, set, light, camera, look)
@@ -52,8 +59,9 @@ sh, head, axe, arms, elbows = G['sh'], G['head'], G['axe'], G['arms'], G['elbows
 
 POSES = dict(POSES)
 # solved like dwarf_lookdev.py SOLVE (no arm over-reach, arms clear of the head):
-#   follow: edge 1.5 cm into the chopping block, rest: axe head resting on the ground at his right front
-POSES['follow'] = dict(body=R(8.6), head=R(-17.3), g=(-0.003, -0.117, -0.194), phi=R(22.8), yaw=R(0.8), gl=0.011)
+#   rest: axe head resting on the ground at his right front (not used with CHOP=1)
+_h = POSES['hit']        # follow-through: lean 3 deg more, hands 3 cm lower, haft 15 deg down -> edge 3.3 cm into the block
+POSES['follow'] = dict(_h, body=_h['body'] + R(3), g=(_h['g'][0], _h['g'][1], _h['g'][2] - 0.03), phi=_h['phi'] - R(15))
 POSES['rest'] = dict(body=R(6.8), head=R(-2.4), g=(0.011, -0.072, -0.239), phi=R(5.2), yaw=R(44.9), gl=-0.160)
 r_ = POSES['raise']
 POSES['top'] = dict(r_, body=r_['body'] - R(2.0), head=r_['head'] + R(1.5), phi=r_['phi'] + R(3.0))   # tiny overshoot
@@ -64,8 +72,8 @@ for o in list(bpy.data.objects):
         bpy.data.objects.remove(o, do_unlink=True)
 
 ev = json.load(open(EVENTS))
-DUR = ev['duration']
-F_END = int(math.ceil(DUR * FPS))
+DUR = float(os.environ['DURATION']) if os.environ.get('DURATION') else ev['duration']
+F_END = int(math.ceil(DUR * FPS)) - 1
 
 
 def snap(t):
@@ -73,7 +81,7 @@ def snap(t):
 
 
 CYC = []
-for c in ev['cycles']:
+for c in [c for c in ev['cycles'] if c['split'] < DUR - 0.05]:
     h = snap(c['split'])
     lands = [snap(l['t']) for l in c['lands']]
     side = 1 if c['lands'][0]['pan'] >= 0 else -1          # +x is screen-right from this camera
@@ -84,9 +92,11 @@ for c in ev['cycles']:
 
 # ---------------------------------------------------------------- body animation (continuous in time, baked per frame)
 def lerp_pose(A, B, u):
+    A = dict(A); B = dict(B)
+    A.setdefault('pole', G['POLE']); B.setdefault('pole', G['POLE'])
     P = {}
     for k in A:
-        if k == 'g':
+        if isinstance(A[k], tuple):
             P[k] = tuple(a + (b - a) * u for a, b in zip(A[k], B[k]))
         else:
             P[k] = A[k] + (B[k] - A[k]) * u
@@ -98,7 +108,31 @@ def smooth(u):
     return u * u * (3 - 2 * u)
 
 
+def pose_chop(t):
+    """non-stop chopping: hit -> bite -> pull out and lift -> overshoot -> chop, timed on every split"""
+    hs = [c['h'] for c in CYC]
+    chop = lambda h, t: (lerp_pose(POSES['raise'], POSES['top'], smooth((t - h + 0.26) / 0.09)) if t < h - 0.17 else
+                         lerp_pose(POSES['top'], POSES['hit'], ((t - h + 0.17) / 0.17) ** 2.2))
+    if t < hs[0] - 0.26:
+        P = dict(POSES['raise']); P['body'] += R(0.6) * math.sin(2 * math.pi * t / 2.3)
+        return P
+    for i, h in enumerate(hs):
+        nxt = hs[i + 1] if i + 1 < len(hs) else None
+        if t < h:
+            return chop(h, t)
+        if nxt is None or t < nxt - 0.26:
+            if t < h + 0.07:
+                return lerp_pose(POSES['hit'], POSES['follow'], 1 - (1 - (t - h) / 0.07) ** 2)
+            if t < h + 0.30:
+                return dict(POSES['follow'])
+            end = (nxt - 0.26) if nxt else h + 1.6
+            return lerp_pose(POSES['follow'], POSES['raise'], smooth((t - h - 0.30) / (end - h - 0.30)))
+    return chop(hs[-1], t)
+
+
 def pose_at(t):
+    if CHOP:
+        return pose_chop(t)
     # (t0, t1, from, to, easing) relative to the split time h
     for c in CYC:
         h = c['h']
@@ -137,6 +171,19 @@ for f in range(0, F_END + 1):
     for o in (sh, head):                             # set_pose drives these with rotation_euler
         o.keyframe_insert('rotation_euler', frame=f)
 
+
+POP = []
+if CHOP:
+    hd_ = G['hd']
+    for c in CYC:
+        f = int(round((c['h'] + 0.30) * FPS))
+        while f < F_END:
+            sc.frame_set(f)
+            if min((hd_.matrix_world @ v.co).z for v in hd_.data.vertices) > BH + LOGH + 0.08:
+                break
+            f += 1
+        POP.append(f / FPS)
+    print('log pops at', [round(p, 2) for p in POP])
 
 # ---------------------------------------------------------------- logs, halves, chips
 def vis(o, spans):
@@ -233,7 +280,7 @@ prev_off = 0.0
 for i, c in enumerate(CYC):
     h = c['h']
     # the log for this cycle: pops onto the block after the previous split's halves are down
-    appear = 0.0 if i == 0 else CYC[i - 1]['h'] + 1.12
+    appear = 0.0 if i == 0 else (POP[i - 1] if CHOP else CYC[i - 1]['h'] + 1.12)
     log = cyl(f'log{i}', (BLK[0], BLK[1], Z0), 0.14, LOGH, BARK, None)
     top = cyl(f'log{i}_top', (0, 0, LOGH / 2 + 0.002), 0.13, 0.01, WOOD, log, sub=0)
     vis(log, [(appear, h)]); vis(top, [(appear, h)])

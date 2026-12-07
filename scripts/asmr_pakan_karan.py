@@ -1,6 +1,6 @@
 """ASMR loop: only the axe SPLIT ("PAKAAN") and the split pieces landing ("KARAN"), one cycle every 2.3 s.
 
-python3 scripts/asmr_pakan_karan.py [cycles=13] -> audio/mix/asmr_pakan_karan.wav / .m4a
+python3 scripts/asmr_pakan_karan.py [cycles=13] [name=asmr_pakan_karan] -> audio/mix/<name>.wav / .m4a / _events.json
 
 Variation per cycle (so it never sounds machine-repeated):
   - split take rotation (smooth takes only, never the same twice in a row)
@@ -66,7 +66,7 @@ def schedule(cycles, rnd, lead):
     return out
 
 
-def main(cycles=13):
+def main(cycles=13, name='asmr_pakan_karan'):
     idx = json.load(open(os.path.join(MST, 'index.json')))
     onset = {t['file'][:-4]: t['onset_s'] for v in idx.values() for t in v}
     cache = {k: load(os.path.join(MST, k + '.wav')) for k in SPLITS + LANDS}
@@ -96,7 +96,7 @@ def main(cycles=13):
     mix *= 10 ** (-1.5 / 20) / np.abs(mix).max()
     k = int(1.5 * SR)
     mix[-k:] *= np.linspace(1, 0, k)[:, None]
-    out = os.path.join(ROOT, 'audio', 'mix', 'asmr_pakan_karan')
+    out = os.path.join(ROOT, 'audio', 'mix', name)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     # timeline for the animation (scripts/dwarf_anim.py): seconds from the start of the audio file
     json.dump(dict(period=PERIOD, lead=lead, duration=len(mix) / SR, cycles=sched), open(out + '_events.json', 'w'), indent=1)
@@ -108,4 +108,4 @@ def main(cycles=13):
 
 
 if __name__ == '__main__':
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 13)
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else 13, sys.argv[2] if len(sys.argv) > 2 else 'asmr_pakan_karan')

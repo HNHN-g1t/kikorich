@@ -248,7 +248,7 @@ for _n in ('beard', 'beard_tip', 'braid', 'side-1', 'side1'):
 
 # arms: shoulder -> elbow -> hand, driven by 2-bone IK onto two grips on the axe haft.
 from mathutils import Vector, Matrix
-L1, L2 = 0.21, 0.21                      # upper arm, forearm (to hand centre)
+L1, L2 = 0.27, 0.27                     # upper arm, forearm (to hand centre) - long enough to lift the axe overhead
 sh = empty('shoulders', (0, 0, 0.53), (0, 0, 0), root)
 head.parent = sh
 head.location = (0, 0, 0.19)
@@ -292,7 +292,10 @@ def frame(pos, zdir, ydir):
     return m
 
 
-def ik(k, target):
+POLE = (1.0, 0.15, -0.55)                               # default elbow direction: out and down
+
+
+def ik(k, target, pole_dir=POLE):
     a, e = arms[k], elbows[k]
     S = a.matrix_world.translation.copy()
     d = target - S
@@ -300,7 +303,7 @@ def ik(k, target):
     over = d.length - L
     dn = d.normalized()
     sx = -1 if k == 0 else 1
-    pole = Vector((sx, 0.15, -0.55)).normalized()        # elbows out and down
+    pole = Vector((sx * pole_dir[0], pole_dir[1], pole_dir[2])).normalized()   # mirrored for the left arm
     pole = (pole - dn * pole.dot(dn)).normalized()
     ca = (L1 * L1 + L * L - L2 * L2) / (2 * L1 * L)
     ang = math.acos(max(-1, min(1, ca)))
@@ -325,26 +328,33 @@ def set_pose(P):
     G = sh.matrix_world @ Vector(P['g'])
     axe.matrix_world = frame(G, D, -B)
     bpy.context.view_layer.update()
-    over = ik(1, G) + ik(0, G + D * P.get('gl', GRIP_L))
+    pd = P.get('pole', POLE)
+    over = ik(1, G, pd) + ik(0, G + D * P.get('gl', GRIP_L), pd)
     bpy.context.view_layer.update()
     return over
 
 
 def clearance():
-    """smallest gap (m) between any arm part and the head (face + cap ~0.235 m)"""
+    """smallest gap (m) between any arm part and the head (face sphere + beanie)"""
     hc = bpy.data.objects['face'].matrix_world.translation
+    cc = bpy.data.objects['cap'].matrix_world.translation
     gap = 9
     for o in bpy.data.objects:
         if o.type == 'MESH' and o.name.startswith(('upper', 'fore', 'elb', 'hand')):
             half = 0.08 if o.name.startswith(('upper', 'fore')) else 0.0
             for z in (-half, 0, half):
                 p = o.matrix_world @ Vector((0, 0, z))
-                gap = min(gap, (p - hc).length - 0.22 - 0.06)
+                gap = min(gap, (p - hc).length - 0.22 - 0.06, (p - cc).length - 0.21 - 0.06)
     return gap
 
 
-POSES = {'raise': dict(body=R(-8.5), head=R(2.0), g=(0.200, 0.150, 0.100), phi=R(116.2), yaw=R(18.0), gl=-0.160),
-         'hit':   dict(body=R(7.1), head=R(-14.3), g=(-0.054, -0.125, -0.197), phi=R(44.3), yaw=R(6.0), gl=0.130)}
+# raise: both hands stacked at the upper front of the beanie, arms framing the head (elbows out at eye level),
+#        haft up and back, blade well above the head and never hidden behind it
+POSES = {'raise': dict(body=R(-12.0), head=R(-4.0), g=(0.018, -0.258, 0.353), phi=R(123.7), yaw=R(15.0), gl=-0.059,
+                       pole=(0.72, -0.20, 0.37)),
+         # hit: hands at waist height, arms nearly straight (~140 deg) - the block is placed under this edge
+         'hit':   dict(body=R(5.7), head=R(-15.9), g=(-0.041, -0.404, -0.134), phi=R(42.7), yaw=R(5.3), gl=0.074,
+                       pole=(0.49, -0.05, -0.81))}
 T_HIT = Vector((0.0, -0.66, 0.46))
 
 if os.environ.get('SOLVE'):
