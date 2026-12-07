@@ -3,7 +3,7 @@
 python3 scripts/dwarf_lookdev.py [pct=50] [spp=32] [pose=raise|hit]
 -> blender/dwarf.blend, render/lookdev/dwarf_<pose>.png
 """
-import os, sys, math
+import os, sys, math, zlib
 import bpy
 import bmesh
 
@@ -42,7 +42,8 @@ def mat(name, color, rough=0.85, spec=0.15, sss=0.0):
         b.inputs['Subsurface Weight'].default_value = sss
         b.inputs['Subsurface Radius'].default_value = (0.3, 0.12, 0.08)
         b.inputs['Subsurface Scale'].default_value = 0.05
-    clay(m, b)
+    if os.environ.get('CLAY'):          # old hand-made clay surface (optional)
+        clay(m, b)
     MATS[name] = m
     return m
 
@@ -113,8 +114,9 @@ def cyl(name, loc, r, d, m, parent=None, rot=(0, 0, 0), sub=1, v=24, r2=None):
     o.name = name
     if sub:
         bv = o.modifiers.new('bev', 'BEVEL')
-        bv.width = min(r, d) * 0.18
-        bv.segments = 3
+        bv.width = min(r, d) * 0.09
+        bv.segments = 2
+        bv.harden_normals = True
     return put(o, m, 0, parent)
 
 
@@ -153,9 +155,9 @@ def empty(name, loc=(0, 0, 0), rot=(0, 0, 0), parent=None):
 
 
 # ---------------------------------------------------------------- palette (warm storybook pastel)
-SKIN = mat('skin', '#F2B48F', 0.7, 0.25, sss=0.15)
-NOSE = mat('nose', '#EE9479', 0.6, 0.3, sss=0.15)
-CHEEK = mat('cheek', '#F58C8C', 0.9, 0.1)
+SKIN = mat('skin', '#F8D2B0', 0.6, 0.3)
+NOSE = mat('nose', '#F4BE9C', 0.55, 0.3)
+CHEEK = mat('cheek', '#F6ADA2', 0.9, 0.1)
 BEARD = mat('beard', '#F4EEE4', 0.95, 0.05)
 HAT = mat('hat', '#D9483B', 0.9, 0.1)
 TUNIC = mat('tunic', '#4E8F6A', 0.9, 0.1)
@@ -186,14 +188,15 @@ for s in (-1, 1):
 body = sphere('body', (0, 0, 0.42), (0.27, 0.23, 0.26), TUNIC, root)
 bpy.ops.mesh.primitive_torus_add(major_radius=0.262, minor_radius=0.03, location=(0, 0, 0.36))
 belt = put(bpy.context.object, BELT, 1, root)
+belt.name = 'belt'
 belt.scale = (1, 0.86, 1)
 cyl('buckle', (0, -0.235, 0.36), 0.045, 0.02, GOLD, root, rot=(R(90), 0, 0))
 # head group (tilts with the swing)
 head = empty('head', (0, 0, 0.72), parent=root)
 sphere('face', (0, 0, 0), (0.2, 0.19, 0.2), SKIN, head)
-sphere('nose', (0, -0.19, -0.02), (0.075, 0.07, 0.07), NOSE, head)
+sphere('nose', (0, -0.19, -0.02), (0.066, 0.062, 0.062), NOSE, head)
 for s in (-1, 1):
-    sphere(f'cheek{s}', (s * 0.11, -0.15, -0.035), (0.045, 0.02, 0.03), CHEEK, head)
+    sphere(f'cheek{s}', (s * 0.115, -0.16, -0.03), (0.035, 0.015, 0.024), CHEEK, head)
     sphere(f'eye{s}', (s * 0.075, -0.175, 0.04), (0.024, 0.016, 0.03), EYE, head)
     sphere(f'glint{s}', (s * 0.075 + 0.008, -0.19, 0.052), (0.007, 0.004, 0.008), WHITE, head, sub=1)
     sphere(f'brow{s}', (s * 0.08, -0.17, 0.095), (0.06, 0.03, 0.028), BEARD, head, rot=(0, R(-s * 12), 0))
@@ -206,12 +209,25 @@ for s in (-1, 1):
     sphere(f'mous{s}', (s * 0.07, -0.205, -0.07), (0.085, 0.045, 0.04), BEARD, head, rot=(0, R(s * 20), 0))
     sphere(f'side{s}', (s * 0.16, -0.06, -0.08), (0.07, 0.09, 0.14), BEARD, head)
 # knit beanie with a folded cuff and a little pompom (dwarf, not garden gnome)
-sphere('cap', (0, 0.0, 0.07), (0.215, 0.21, 0.19), HAT, head)
-bpy.ops.mesh.primitive_torus_add(major_radius=0.2, minor_radius=0.045, location=(0, 0.0, 0.07), rotation=(R(-6), 0, 0))
+sphere('cap', (0, 0.0, 0.095), (0.215, 0.21, 0.19), HAT, head)
+bpy.ops.mesh.primitive_torus_add(major_radius=0.2, minor_radius=0.045, location=(0, 0.0, 0.095), rotation=(R(-6), 0, 0))
 put(bpy.context.object, mat('cuff', '#B8392F', 0.95, 0.05), 1, head)
-sphere('pom', (0, 0.03, 0.27), (0.065, 0.065, 0.06), mat('cuff', '#B8392F'), head)
+sphere('pom', (0, 0.03, 0.295), (0.065, 0.065, 0.06), mat('cuff', '#B8392F'), head)
 # beard braid bead
 cyl('bead', (0, -0.16, -0.46), 0.04, 0.05, GOLD, head)
+for _n in ('beard', 'beard_tip', 'braid', 'bead', 'side-1', 'side1'):
+    _o = bpy.data.objects[_n]
+    for _t in ('body', 'belt', 'buckle'):
+        if _t not in bpy.data.objects:
+            continue
+        sw = _o.modifiers.new('out_' + _t, 'SHRINKWRAP')
+        sw.target = bpy.data.objects[_t]
+        sw.wrap_method = 'PROJECT'
+        sw.use_project_y = True
+        sw.use_negative_direction = True       # push forward (-y), never out of the back
+        sw.use_positive_direction = False
+        sw.wrap_mode = 'OUTSIDE'
+        sw.offset = 0.006
 
 # arms: shoulder -> elbow -> hand, driven by 2-bone IK onto two grips on the axe haft.
 from mathutils import Vector, Matrix
@@ -425,16 +441,30 @@ put(bpy.context.object, PATH, 0)
 tr = _r.Random(11)
 
 
+def lowpoly(name, loc, scale, m, sub=1, seed=0):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=sub, radius=1, location=loc)
+    o = bpy.context.object
+    o.name = name
+    o.scale = scale
+    rj = _r.Random(seed)
+    for v in o.data.vertices:                     # slight irregularity so the facets catch the light differently
+        v.co *= 1 + rj.uniform(-0.06, 0.06)
+    o.rotation_euler = (rj.uniform(0, 6.3), rj.uniform(0, 6.3), rj.uniform(0, 6.3))
+    return put(o, m, 0, None, smooth=False)
+
+
 def pine(name, x, y, s, m):
     cyl(name + '_t', (x, y, 0.45 * s), 0.1 * s, 0.9 * s, DTRUNK, None)
     for k in range(3):
-        cyl(name + f'_c{k}', (x, y, (0.75 + k * 0.55) * s), (0.75 - k * 0.18) * s, 0.9 * s, m, None, r2=0.05 * s, sub=0, v=12)
+        o = cyl(name + f'_c{k}', (x, y, (0.75 + k * 0.55) * s), (0.75 - k * 0.18) * s, 0.9 * s, m, None, r2=0.05 * s, sub=0, v=9)
+        for p_ in o.data.polygons:
+            p_.use_smooth = False
 
 
 def round_tree(name, x, y, s, m):
     cyl(name + '_t', (x, y, 0.7 * s), 0.12 * s, 1.4 * s, DTRUNK, None)
-    sphere(name + '_c', (x, y, 1.7 * s), (0.75 * s, 0.75 * s, 0.8 * s), m, None)
-    sphere(name + '_c2', (x + 0.35 * s, y - 0.2 * s, 1.35 * s), (0.45 * s, 0.45 * s, 0.45 * s), m, None)
+    lowpoly(name + '_c', (x, y, 1.7 * s), (0.75 * s, 0.75 * s, 0.8 * s), m, 2, zlib.crc32(name.encode()))
+    lowpoly(name + '_c2', (x + 0.35 * s, y - 0.2 * s, 1.35 * s), (0.45 * s, 0.45 * s, 0.45 * s), m, 1, zlib.crc32(name.encode()) + 1)
 
 
 # ring of trees around the clearing, denser and darker further in
@@ -455,7 +485,7 @@ for i in range(14):   # bushes + mushrooms along the clearing edge
     x, y = rad * math.cos(a), rad * math.sin(a)
     if y < -1.5 and abs(x) < 2.5:
         continue
-    sphere(f'bush{i}', (x, y, 0.12), (0.3, 0.26, 0.2), MOSS, None)
+    lowpoly(f'bush{i}', (x, y, 0.12), (0.3, 0.26, 0.2), MOSS, 1, i)
 for i, (x, y) in enumerate([(1.45, 0.95), (-1.6, -0.15), (0.35, 1.75), (-0.9, 1.3)]):
     cyl(f'mstem{i}', (x, y, 0.04), 0.018, 0.08, WOOD, None)
     sphere(f'mcap{i}', (x, y, 0.085), (0.05, 0.05, 0.03), MUSH, None)
@@ -496,7 +526,7 @@ sc.render.resolution_percentage = pct
 sc.view_settings.view_transform = 'Standard'     # flat, poster-like colours (no filmic wash-out)
 sc.view_settings.look = 'None'
 # thin warm-brown outlines
-sc.render.use_freestyle = True
+sc.render.use_freestyle = bool(os.environ.get('OUTLINE'))     # outlines off: edges come from bevels + light
 sc.render.line_thickness_mode = 'RELATIVE'
 ls = sc.view_layers[0].freestyle_settings.linesets[0] if sc.view_layers[0].freestyle_settings.linesets else \
     sc.view_layers[0].freestyle_settings.linesets.new('lines')

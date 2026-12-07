@@ -39,6 +39,8 @@ audio_mix.py がそのアタックを接触フレームの時刻に一致させ�
   `audio/mix/asmr_pakan_karan_events.json` の時刻どおりの動きを焼き込む（パカーンの瞬間に刃が丸太上面に接触、
   カランの瞬間に割れた半分が地面に着地、休み中に次の丸太が出現）。GPUは OptiX > CUDA > HIP > oneAPI > Metal を自動選択
   （`DEVICE=CPU` などで指定可）。レンダは再開可能（出力済みフレームはスキップ）。最後にBlender内蔵FFmpegで音声付きMP4を書き出す。
+  - 画風（2026-12-07〜）：アウトラインなし・面取りベベルで角を出すトイ調、木はローポリ。ヒゲは Shrinkwrap(外側のみ・前方投影)で体/ベルト/バックルに食い込まない。
+    旧画風に戻す場合は環境変数 `OUTLINE=1`（茶色アウトライン）／`CLAY=1`（粘土の凹凸）。
   - 試し撮り：`blender -b -P scripts/dwarf_anim.py -- 100 256 25,37 render`
   - 本番：`blender -b -P scripts/dwarf_anim.py -- 100 256`（1080×1920 / 30fps / 998フレーム → `render/dwarf_asmr.mp4`）
   - 同期用の `audio/mix/asmr_pakan_karan.m4a` と `_events.json` はリポジトリに含めてあるので、音源の再生成は不要。
