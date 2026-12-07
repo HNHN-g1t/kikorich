@@ -331,7 +331,7 @@ sc.cycles.max_bounces = 6
 sc.cycles.use_denoising = True
 sc.render.use_motion_blur = True
 sc.render.motion_blur_shutter = 0.5
-sc.render.use_persistent_data = True
+sc.render.use_persistent_data = False   # True left stale shrinkwrap beards (black) between frames
 sc.render.film_transparent = False
 
 
