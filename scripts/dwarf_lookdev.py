@@ -510,6 +510,8 @@ if ls.linestyle is None:
 ls.linestyle.color = (0.22, 0.13, 0.09)
 ls.linestyle.thickness = 1.1
 
+if os.environ.get('DWARF_BUILD_ONLY'):      # scripts/dwarf_anim.py builds on top of this scene
+    raise SystemExit
 os.makedirs(os.path.join(ROOT, 'blender'), exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, 'blender', 'dwarf.blend'))
 out = os.path.join(ROOT, 'render', 'lookdev', f'dwarf_{pose}.png')
