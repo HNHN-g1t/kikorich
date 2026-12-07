@@ -323,6 +323,64 @@ try:
 except (TypeError, AttributeError):
     pass
 
+# ---------------------------------------------------------------- cheap preview (check timing on CPU, final look later on GPU)
+#   PREVIEW=workbench|eevee|cycles   lighter engine/settings; outputs go to *_preview so final frames are never mixed
+#   PROXY=1                          dwarf as simple boxes, no face details (animation is identical)
+PREVIEW = os.environ.get('PREVIEW', '').lower()
+if PREVIEW:
+    OUTDIR += '_preview'
+    MP4 = MP4.replace('.mp4', '_preview.mp4')
+    BLEND = BLEND.replace('.blend', '_preview.blend')
+    if os.environ.get('PROXY'):
+        import bmesh
+        root_ = bpy.data.objects['dwarf']
+        parts = [o for o in bpy.data.objects if o.type == 'MESH' and o.parent and root_ in (o.parent, *o.parent_recursive)]
+        dg = bpy.context.evaluated_depsgraph_get()
+        for o in parts:
+            if o.name.startswith(('eye', 'glint', 'brow', 'cheek', 'nose', 'mous', 'ear', 'beard_hull')):
+                bpy.data.objects.remove(o, do_unlink=True)
+                continue
+            bb = [Vector(c) for c in o.evaluated_get(dg).bound_box]
+            lo = Vector((min(c.x for c in bb), min(c.y for c in bb), min(c.z for c in bb)))
+            hi = Vector((max(c.x for c in bb), max(c.y for c in bb), max(c.z for c in bb)))
+            bm = bmesh.new()
+            bmesh.ops.create_cube(bm, size=1.0)
+            for v in bm.verts:
+                v.co = Vector((lo.x + (v.co.x + 0.5) * (hi.x - lo.x), lo.y + (v.co.y + 0.5) * (hi.y - lo.y),
+                               lo.z + (v.co.z + 0.5) * (hi.z - lo.z)))
+            me = bpy.data.meshes.new(o.name + '_box')
+            bm.to_mesh(me); bm.free()
+            for m in o.data.materials[:1]:
+                me.materials.append(m)
+            o.modifiers.clear()
+            o.data = me
+    for o in bpy.data.objects:                          # lighter geometry everywhere
+        for md in o.modifiers:
+            if md.type == 'SUBSURF':
+                md.render_levels = min(md.render_levels, 1)
+            elif md.type == 'BEVEL':
+                md.segments = 1
+    sc.render.use_motion_blur = False
+    sc.render.use_persistent_data = False
+    if PREVIEW == 'workbench':
+        sc.render.engine = 'BLENDER_WORKBENCH'
+        for m in bpy.data.materials:                     # workbench shows the viewport colour
+            if m.use_nodes and 'Principled BSDF' in m.node_tree.nodes:
+                m.diffuse_color = m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value
+        sh_ = sc.display.shading
+        sh_.light, sh_.color_type = 'STUDIO', 'MATERIAL'
+        sh_.show_shadows, sh_.show_cavity = True, True
+        sc.display.render_aa = '8'
+    elif PREVIEW == 'eevee':
+        sc.render.engine = 'BLENDER_EEVEE'
+        sc.eevee.taa_render_samples = 16
+    else:
+        sc.cycles.samples = min(spp, 16)
+        sc.cycles.max_bounces = 3
+        sc.cycles.use_adaptive_sampling = True
+        sc.cycles.adaptive_threshold = 0.05
+    print('PREVIEW', PREVIEW, 'proxy' if os.environ.get('PROXY') else '', '->', OUTDIR)
+
 sc.frame_set(0)
 os.makedirs(os.path.dirname(BLEND), exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=BLEND)
