@@ -205,6 +205,11 @@ for s in (-1, 1):
 sphere('beard', (0, -0.1, -0.2), (0.21, 0.13, 0.25), BEARD, head)
 sphere('beard_tip', (0, -0.15, -0.38), (0.1, 0.075, 0.12), BEARD, head)
 sphere('braid', (0, -0.165, -0.53), (0.05, 0.045, 0.08), BEARD, head)
+_br = bpy.data.objects['braid']
+_br.data.materials.append(GOLD)
+for _p in _br.data.polygons:                       # gold band around the top of the braid
+    if 0.35 < _p.center.z < 0.7:
+        _p.material_index = 1
 for s in (-1, 1):
     sphere(f'mous{s}', (s * 0.07, -0.205, -0.07), (0.085, 0.045, 0.04), BEARD, head, rot=(0, R(s * 20), 0))
     sphere(f'side{s}', (s * 0.16, -0.06, -0.08), (0.07, 0.09, 0.14), BEARD, head)
@@ -214,20 +219,32 @@ bpy.ops.mesh.primitive_torus_add(major_radius=0.2, minor_radius=0.045, location=
 put(bpy.context.object, mat('cuff', '#B8392F', 0.95, 0.05), 1, head)
 sphere('pom', (0, 0.03, 0.295), (0.065, 0.065, 0.06), mat('cuff', '#B8392F'), head)
 # beard braid bead
-cyl('bead', (0, -0.16, -0.46), 0.04, 0.05, GOLD, head)
-for _n in ('beard', 'beard_tip', 'braid', 'bead', 'side-1', 'side1'):
+# invisible smooth hull around tunic + belt + buckle; the beard drapes over it instead of sinking into the body
+hull = sphere('beard_hull', (0, -0.012, 0.42), (0.285, 0.258, 0.275), None, root)
+for _a in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter', 'visible_shadow'):
+    setattr(hull, _a, False)
+hull.hide_viewport = False
+
+
+def _wrap(o, group, mode, offset, invert):
+    sw = o.modifiers.new('drape_' + mode.lower(), 'SHRINKWRAP')
+    sw.target = hull
+    sw.wrap_method = 'PROJECT'
+    sw.use_project_y = True
+    sw.use_negative_direction = True           # forward (-y) only, never out of the back
+    sw.use_positive_direction = False
+    sw.wrap_mode = mode
+    sw.offset = offset
+    sw.vertex_group = group
+    sw.invert_vertex_group = invert
+
+
+for _n in ('beard', 'beard_tip', 'braid', 'side-1', 'side1'):
     _o = bpy.data.objects[_n]
-    for _t in ('body', 'belt', 'buckle'):
-        if _t not in bpy.data.objects:
-            continue
-        sw = _o.modifiers.new('out_' + _t, 'SHRINKWRAP')
-        sw.target = bpy.data.objects[_t]
-        sw.wrap_method = 'PROJECT'
-        sw.use_project_y = True
-        sw.use_negative_direction = True       # push forward (-y), never out of the back
-        sw.use_positive_direction = False
-        sw.wrap_mode = 'OUTSIDE'
-        sw.offset = 0.006
+    vg = _o.vertex_groups.new(name='back')
+    vg.add([v.index for v in _o.data.vertices if v.co.y >= 0], 1.0, 'REPLACE')
+    _wrap(_o, 'back', 'OUTSIDE', -0.012, False)  # back side stays tucked just inside the tunic (hidden)
+    _wrap(_o, 'back', 'OUTSIDE', 0.004, True)    # front side lies on the tunic, never through it
 
 # arms: shoulder -> elbow -> hand, driven by 2-bone IK onto two grips on the axe haft.
 from mathutils import Vector, Matrix
