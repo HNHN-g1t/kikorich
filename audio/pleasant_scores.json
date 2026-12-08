@@ -475,6 +475,62 @@
   "rough": 0.265,
   "tail_db": -57.2
  },
+ "TOSS_KARAKARAN_TOP_05": {
+  "harsh_db": -3.8,
+  "warm_db": -2.7,
+  "sharp": 14.62,
+  "rough": 0.329,
+  "tail_db": -66.5
+ },
+ "TOSS_KARAKARAN_TOP_06": {
+  "harsh_db": -3.8,
+  "warm_db": -6.9,
+  "sharp": 12.16,
+  "rough": 0.335,
+  "tail_db": -57.7
+ },
+ "TOSS_KARAKARAN_TOP_07": {
+  "harsh_db": -5.6,
+  "warm_db": -5.4,
+  "sharp": 14.09,
+  "rough": 0.435,
+  "tail_db": -60.9
+ },
+ "TOSS_KARAKARAN_TOP_08": {
+  "harsh_db": -5.2,
+  "warm_db": -5.6,
+  "sharp": 13.51,
+  "rough": 0.449,
+  "tail_db": -61.6
+ },
+ "TOSS_KARAKARAN_TOP_09": {
+  "harsh_db": -13.3,
+  "warm_db": 5.2,
+  "sharp": 10.13,
+  "rough": 0.343,
+  "tail_db": -59.7
+ },
+ "TOSS_KARAKARAN_TOP_10": {
+  "harsh_db": -6.0,
+  "warm_db": -5.7,
+  "sharp": 11.75,
+  "rough": 0.281,
+  "tail_db": -57.0
+ },
+ "TOSS_KARAKARAN_TOP_11": {
+  "harsh_db": -5.8,
+  "warm_db": -4.1,
+  "sharp": 16.76,
+  "rough": 0.394,
+  "tail_db": -61.6
+ },
+ "TOSS_KARAKARAN_TOP_12": {
+  "harsh_db": 1.6,
+  "warm_db": -11.6,
+  "sharp": 14.84,
+  "rough": 0.358,
+  "tail_db": -53.5
+ },
  "TOSS_KARAN_GROUND_01": {
   "harsh_db": -1.5,
   "warm_db": -6.4,

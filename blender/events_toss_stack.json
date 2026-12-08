@@ -18,7 +18,7 @@
    "pickup_s": 0.33,
    "throw_f": 16,
    "land_f": 29,
-   "land_take": "TOSS_KARAKARAN_TOP_01"
+   "land_take": "TOSS_KARAKARAN_TOP_11"
   },
   {
    "piece": 2,
@@ -29,7 +29,7 @@
    "pickup_s": 0.88,
    "throw_f": 33,
    "land_f": 45,
-   "land_take": "TOSS_KARAKARAN_TOP_02"
+   "land_take": "TOSS_KARAKARAN_TOP_08"
   },
   {
    "piece": 3,
@@ -40,7 +40,7 @@
    "pickup_s": 1.3981,
    "throw_f": 49,
    "land_f": 61,
-   "land_take": "TOSS_KARAKARAN_TOP_01"
+   "land_take": "TOSS_KARAKARAN_TOP_10"
   },
   {
    "piece": 4,
@@ -51,7 +51,7 @@
    "pickup_s": 1.8862,
    "throw_f": 63,
    "land_f": 75,
-   "land_take": "TOSS_KARAKARAN_TOP_04"
+   "land_take": "TOSS_KARAKARAN_TOP_06"
   },
   {
    "piece": 5,
@@ -62,7 +62,7 @@
    "pickup_s": 2.346,
    "throw_f": 77,
    "land_f": 89,
-   "land_take": "TOSS_KARAKARAN_TOP_01"
+   "land_take": "TOSS_KARAKARAN_TOP_07"
   },
   {
    "piece": 6,
@@ -73,7 +73,7 @@
    "pickup_s": 2.7791,
    "throw_f": 90,
    "land_f": 102,
-   "land_take": "TOSS_KARAKARAN_TOP_04"
+   "land_take": "TOSS_KARAKARAN_TOP_02"
   },
   {
    "piece": 7,
@@ -84,7 +84,7 @@
    "pickup_s": 3.1957,
    "throw_f": 102,
    "land_f": 114,
-   "land_take": "TOSS_KARAKARAN_TOP_02"
+   "land_take": "TOSS_KARAKARAN_TOP_09"
   },
   {
    "piece": 8,
@@ -95,7 +95,7 @@
    "pickup_s": 3.5924,
    "throw_f": 114,
    "land_f": 126,
-   "land_take": "TOSS_KARAKARAN_TOP_04"
+   "land_take": "TOSS_KARAKARAN_TOP_01"
   },
   {
    "piece": 9,
@@ -106,7 +106,7 @@
    "pickup_s": 3.966,
    "throw_f": 125,
    "land_f": 137,
-   "land_take": "TOSS_KARAKARAN_TOP_01"
+   "land_take": "TOSS_KARAKARAN_TOP_05"
   },
   {
    "piece": 10,
@@ -128,7 +128,7 @@
    "pickup_s": 4.6495,
    "throw_f": 144,
    "land_f": 156,
-   "land_take": "TOSS_KARAKARAN_TOP_01"
+   "land_take": "TOSS_KARAKARAN_TOP_07"
   },
   {
    "piece": 12,
@@ -139,7 +139,7 @@
    "pickup_s": 4.9619,
    "throw_f": 154,
    "land_f": 166,
-   "land_take": "TOSS_KARAKARAN_TOP_02"
+   "land_take": "TOSS_KARAKARAN_TOP_10"
   },
   {
    "piece": 13,
@@ -150,7 +150,7 @@
    "pickup_s": 5.2561,
    "throw_f": 162,
    "land_f": 174,
-   "land_take": "TOSS_KARAKARAN_TOP_01"
+   "land_take": "TOSS_KARAKARAN_TOP_04"
   },
   {
    "piece": 14,
@@ -161,7 +161,7 @@
    "pickup_s": 5.5333,
    "throw_f": 170,
    "land_f": 182,
-   "land_take": "TOSS_KARAKARAN_TOP_02"
+   "land_take": "TOSS_KARAKARAN_TOP_01"
   },
   {
    "piece": 15,
@@ -172,7 +172,7 @@
    "pickup_s": 5.7944,
    "throw_f": 178,
    "land_f": 190,
-   "land_take": "TOSS_KARAKARAN_TOP_04"
+   "land_take": "TOSS_KARAKARAN_TOP_08"
   },
   {
    "piece": 16,
@@ -183,7 +183,7 @@
    "pickup_s": 6.0404,
    "throw_f": 185,
    "land_f": 197,
-   "land_take": "TOSS_KARAKARAN_TOP_02"
+   "land_take": "TOSS_KARAKARAN_TOP_11"
   },
   {
    "piece": 17,
@@ -194,7 +194,7 @@
    "pickup_s": 6.2721,
    "throw_f": 192,
    "land_f": 204,
-   "land_take": "TOSS_KARAKARAN_TOP_04"
+   "land_take": "TOSS_KARAKARAN_TOP_06"
   },
   {
    "piece": 18,
@@ -205,7 +205,7 @@
    "pickup_s": 6.4904,
    "throw_f": 198,
    "land_f": 210,
-   "land_take": "TOSS_KARAKARAN_TOP_01"
+   "land_take": "TOSS_KARAKARAN_TOP_05"
   }
  ]
 }

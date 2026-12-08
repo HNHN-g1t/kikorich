@@ -27,6 +27,7 @@ LAYER_SND = {1: 'TOSS_KARAKARAN_TOP', 2: 'TOSS_KARAKARAN_TOP', 3: 'TOSS_KARAKARA
 LAYER_CENTS = {1: -160, 2: -60, 3: 40}        # base rows ring a little deeper, the top a little brighter
 LAYER_DB = {1: -1.5, 2: 0.0, 3: 0.5}          # the stack sounds fuller as it grows
 EXCLUDE = {'TOSS_KARAKARAN_TOP_03',           # gritty (roughness 0.50)
+           'TOSS_KARAKARAN_TOP_12',           # 2-5 kHz too strong (harsh +1.6 dB)
            'TOSS_WHOOSH_02', 'TOSS_WHOOSH_03'}  # low and breathy: read as panting, not a swish
 SWISH_FIRST = 0                               # only the first throws get the hyu-tt swish (+ pickup); then wood only
 
@@ -57,12 +58,16 @@ def main():
     rnd = random.Random(8)
     N = int((DUR + 0.6) * SR)
     dry = np.zeros((N, 2))
-    last = {}
+    last, bags = {}, {}
 
     def put(sid, t, gain_db, p, cents=0.0, hp=0.0):
         pool = takes[sid]
-        choice = [tk for tk in pool if tk['file'] != last.get(sid)] or pool
-        tk = rnd.choice(choice)
+        bag = bags.setdefault(sid, [])            # shuffle-bag: every take is used before any repeats
+        if not bag:
+            bag.extend(rnd.sample(pool, len(pool)))
+            if len(bag) > 1 and bag[-1]['file'] == last.get(sid):
+                bag[0], bag[-1] = bag[-1], bag[0]
+        tk = bag.pop()
         last[sid] = tk['file']
         if tk['file'] not in cache:
             cache[tk['file']] = load(os.path.join(MST, tk['file']))

@@ -212,13 +212,14 @@
   "flow": "CedurL9P5MJaj8OHtxkW (creator plan account)"
  },
  "TOSS_KARAKARAN_TOP": {
-  "takes": 4,
-  "done": 4,
+  "takes": 12,
+  "done": 12,
   "priority": "toss",
   "space": "forest",
   "duration_s": 1.2,
   "prompt": "A piece of dry firewood landing on top of a tall woodpile, bouncing twice and rolling a little before clicking into place: bright hollow wooden clatter \"kara-karan\", pleasant xylophone-like dry wood knocks, close-up, ASMR, no voice, no music.",
-  "flow": "CedurL9P5MJaj8OHtxkW (creator plan account)"
+  "flow": "CedurL9P5MJaj8OHtxkW (creator plan account)",
+  "note_extra": "05-08 \"koron-koron\" prompt A, 09-12 prompt B (marimba-like); added 2026-12-08 at user request"
  },
  "TOSS_STACK_SETTLE": {
   "takes": 3,
