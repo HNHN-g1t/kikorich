@@ -65,7 +65,7 @@ def hipass(x, hz):
     return np.fft.irfft(X, n, axis=0)
 
 
-def main(preset='A'):
+def main(preset='dry'):
     PITCH, DECAY, PRE, BRIGHT, WET, SEND_HP = FX[preset]
     ev, ratio = schedule()
     idx = json.load(open(os.path.join(MST, 'index.json')))
@@ -131,4 +131,4 @@ def main(preset='A'):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else 'A')
+    main(sys.argv[1] if len(sys.argv) > 1 else 'dry')   # no reverb effect (user: unnatural)
