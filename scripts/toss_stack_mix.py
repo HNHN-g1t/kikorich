@@ -50,7 +50,23 @@ def schedule():
     return ev, r
 
 
-def main():
+# "quiet space" effect presets: (global pitch cents, reverb decay s, pre-delay ms, brightness (lower = brighter),
+#  wet send, send high-pass Hz). 'dry' = the previous plain version.
+FX = {'dry': (0, 0.9, 12, 0.55, 0.10, 0),
+      'A':   (200, 2.2, 28, 0.22, 0.28, 450),    # a hushed hall: slightly higher knocks ringing out
+      'B':   (350, 3.0, 40, 0.15, 0.45, 600)}    # stronger: bell-like wood, long airy tail
+
+
+def hipass(x, hz):
+    if not hz:
+        return x
+    n = len(x); X = np.fft.rfft(x, axis=0); f = np.fft.rfftfreq(n, 1 / SR)
+    X *= (1 / np.sqrt(1 + (hz / np.maximum(f, 1)) ** 4))[:, None]
+    return np.fft.irfft(X, n, axis=0)
+
+
+def main(preset='A'):
+    PITCH, DECAY, PRE, BRIGHT, WET, SEND_HP = FX[preset]
     ev, ratio = schedule()
     idx = json.load(open(os.path.join(MST, 'index.json')))
     takes = {k: [t for t in v if t['file'][:-4] not in EXCLUDE] for k, v in idx.items() if k.startswith('TOSS_')}
@@ -90,16 +106,16 @@ def main():
             e['whoosh_take'] = put('TOSS_WHOOSH', e['throw_s'], -12 + rnd.uniform(-1.0, 1.0), 0.15,
                                    cents=150 + 60 * e['piece'], hp=900)
         e['land_take'] = put(LAYER_SND[e['layer']], e['land_s'], LAYER_DB[e['layer']] + rnd.uniform(-1.2, 0.8),
-                             p_land, rnd.uniform(-30, 30) + LAYER_CENTS[e['layer']])   # stack rings a touch higher as it grows
+                             p_land, rnd.uniform(-30, 30) + LAYER_CENTS[e['layer']] + PITCH)   # stack rings a touch higher as it grows
     settle_t = ev[-1]['land_s'] + 0.28
     put('TOSS_STACK_SETTLE', settle_t, -4.0, 0.05)
-    wet = convolve(dry * 0.10, ir(0.9, 12, 0.03, 1, 0.55))
+    wet = convolve(hipass(dry, SEND_HP) * WET, ir(DECAY, PRE, 0.03, 1, BRIGHT))
     mix = dry + wet
     mix *= 10 ** (-1.5 / 20) / np.abs(mix).max()
     mix = mix[:int(DUR * SR)]
     k = int(0.6 * SR)
     mix[-k:] *= np.linspace(1, 0, k)[:, None] ** 1.5
-    out = os.path.join(ROOT, 'audio', 'mix', 'toss_stack_8s')
+    out = os.path.join(ROOT, 'audio', 'mix', 'toss_stack_8s' + ('' if preset == 'dry' else '_fx' + preset))
     os.makedirs(os.path.dirname(out), exist_ok=True)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-',
                     '-c:a', 'pcm_s24le', out + '.wav'], input=mix.astype(np.float32).tobytes(), check=True)
@@ -115,4 +131,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    main(sys.argv[1] if len(sys.argv) > 1 else 'A')
