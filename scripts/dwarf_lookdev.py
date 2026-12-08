@@ -82,9 +82,14 @@ def clay(m, b, strength=0.35):
     b.inputs['Specular IOR Level'].default_value = max(b.inputs['Specular IOR Level'].default_value, 0.25)
 
 
+LOWPOLY = os.environ.get('LOWPOLY', '1') != '0'   # faceted flat-shaded clay (LOWPOLY=0 -> smooth)
+
+
 def put(o, m=None, sub=2, parent=None, smooth=True):
     if m:
         o.data.materials.append(m)
+    if LOWPOLY:
+        sub, smooth = min(sub, 1), False
     if sub:
         md = o.modifiers.new('sub', 'SUBSURF')
         md.levels = md.render_levels = sub
@@ -96,8 +101,14 @@ def put(o, m=None, sub=2, parent=None, smooth=True):
     return o
 
 
-def sphere(name, loc, scale, m, parent=None, sub=2, rot=(0, 0, 0)):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, location=loc, rotation=rot)
+def sphere(name, loc, scale, m, parent=None, sub=2, rot=(0, 0, 0), ico=False):
+    if ico:      # scenery canopies: big low-poly facets like the reference forest
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, location=loc, rotation=rot)
+        sub = 0
+    elif LOWPOLY:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=8, location=loc, rotation=rot)
+    else:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, location=loc, rotation=rot)
     o = bpy.context.object
     o.name = name
     o.scale = scale
@@ -105,6 +116,8 @@ def sphere(name, loc, scale, m, parent=None, sub=2, rot=(0, 0, 0)):
 
 
 def cyl(name, loc, r, d, m, parent=None, rot=(0, 0, 0), sub=1, v=24, r2=None):
+    if LOWPOLY:
+        v = min(v, 14)
     if r2 is None:
         bpy.ops.mesh.primitive_cylinder_add(vertices=v, radius=r, depth=d, location=loc, rotation=rot)
     else:
@@ -152,21 +165,35 @@ def empty(name, loc=(0, 0, 0), rot=(0, 0, 0), parent=None):
     return o
 
 
+def box(name, loc, size, m, parent=None, bev=0.3, rot=(0, 0, 0), sub=1):
+    """rounded clay block: size = full (x, y, z); bev = fraction of the smallest side rounded off"""
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot)
+    o = bpy.context.object
+    o.name = name
+    o.scale = size
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    bv = o.modifiers.new('bev', 'BEVEL')
+    bv.width = min(size) * bev
+    bv.segments = 3
+    return put(o, m, sub, parent)
+
+
 # ---------------------------------------------------------------- palette (warm storybook pastel)
-SKIN = mat('skin', '#F2B48F', 0.7, 0.25, sss=0.15)
-NOSE = mat('nose', '#EE9479', 0.6, 0.3, sss=0.15)
-CHEEK = mat('cheek', '#F58C8C', 0.9, 0.1)
-BEARD = mat('beard', '#F4EEE4', 0.95, 0.05)
-HAT = mat('hat', '#D9483B', 0.9, 0.1)
-TUNIC = mat('tunic', '#4E8F6A', 0.9, 0.1)
-BELT = mat('belt', '#6B4129', 0.6, 0.2)
+SKIN = mat('skin', '#F2BE9C', 0.7, 0.25, sss=0.15)
+NOSE = mat('nose', '#EFA287', 0.6, 0.3, sss=0.15)
+CHEEK = mat('cheek', '#F2A08E', 0.9, 0.1)
+BEARD = mat('beard', '#EEE6D4', 0.95, 0.05)
+HAT = mat('hat', '#D8513B', 0.9, 0.1)
+TUNIC = mat('tunic', '#4E8A4F', 0.9, 0.1)
+BELT = mat('belt', '#7A4A2B', 0.6, 0.2)
 GOLD = mat('gold', '#F2C14E', 0.35, 0.5)
-BOOT = mat('boot', '#5A3A28', 0.6, 0.2)
-PANTS = mat('pants', '#8A6A4F', 0.9, 0.1)
-EYE = mat('eye', '#2A1E1A', 0.2, 0.6)
+BOOT = mat('boot', '#5C3A23', 0.6, 0.2)
+PANTS = mat('pants', '#E4D7BC', 0.9, 0.1)
+EYE = mat('eye', '#211816', 0.2, 0.6)
 WHITE = mat('white', '#FFFFFF', 0.2, 0.5)
-HANDLE = mat('handle', '#B07A4A', 0.7, 0.15)
-STEEL = mat('steel', '#B9C4CC', 0.3, 0.6)
+HANDLE = mat('handle', '#7C4C2C', 0.7, 0.15)
+STEEL = mat('steel', '#BDBAB3', 0.55, 0.3)
+MOUTH = mat('mouth', '#9C7A64', 0.9, 0.1)
 BARK = mat('bark', '#8C5E3C', 0.9, 0.1)
 WOOD = mat('wood', '#F0D3A0', 0.9, 0.1)
 RING = mat('ring', '#E2B97F', 0.9, 0.1)
@@ -177,76 +204,95 @@ TRUNK = mat('trunk', '#9C6B48', 0.95, 0.05)
 PATH = mat('path', '#E8D3A8', 0.95, 0.05)
 
 # ---------------------------------------------------------------- dwarf (about 2.4 heads tall, ~1.0 m)
+from mathutils import Vector, Matrix
+
+
+def hull(name, pts, m, parent=None, loc=(0, 0, 0), sub=1, bev=0.0):
+    """convex hull of points -> soft-faceted clay solid (beard, axe head)"""
+    bm = bmesh.new()
+    for p in pts:
+        bm.verts.new(p)
+    bmesh.ops.convex_hull(bm, input=bm.verts)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name, me); sc.collection.objects.link(o)
+    o.location = loc
+    if bev:
+        bv = o.modifiers.new('bev', 'BEVEL'); bv.width = bev; bv.segments = 2
+    return put(o, m, sub, parent)
+
+
 root = empty('dwarf', (0, 0, 0))
-# legs + boots
+# stubby blocky boots + short cream trouser legs
 for s in (-1, 1):
-    cyl(f'leg{s}', (s * 0.11, 0, 0.16), 0.075, 0.18, PANTS, root)
-    sphere(f'boot{s}', (s * 0.12, -0.04, 0.055), (0.1, 0.15, 0.07), BOOT, root)
-# body
-body = sphere('body', (0, 0, 0.42), (0.27, 0.23, 0.26), TUNIC, root)
-bpy.ops.mesh.primitive_torus_add(major_radius=0.262, minor_radius=0.03, location=(0, 0, 0.36))
-belt = put(bpy.context.object, BELT, 1, root)
-belt.scale = (1, 0.86, 1)
-cyl('buckle', (0, -0.235, 0.36), 0.045, 0.02, GOLD, root, rot=(R(90), 0, 0))
+    box(f'boot{s}', (s * 0.088, -0.03, 0.045), (0.13, 0.2, 0.09), BOOT, root, bev=0.35)
+    cyl(f'bootcuff{s}', (s * 0.088, 0.0, 0.095), 0.068, 0.04, BOOT, root)
+    cyl(f'leg{s}', (s * 0.088, 0.0, 0.15), 0.066, 0.12, PANTS, root)
+# tunic: boxy chest, belt band, skirt flaring to mid-thigh
+box('body', (0, 0.0, 0.42), (0.37, 0.29, 0.27), TUNIC, root, bev=0.32)
+cyl('skirt', (0, 0.0, 0.235), 0.205, 0.15, TUNIC, root, r2=0.18).scale = (1, 0.82, 1)
+cyl('belt', (0, 0.0, 0.305), 0.192, 0.058, BELT, root).scale = (1, 0.82, 1)
 # head group (tilts with the swing)
-head = empty('head', (0, 0, 0.72), parent=root)
-sphere('face', (0, 0, 0), (0.2, 0.19, 0.2), SKIN, head)
-sphere('nose', (0, -0.19, -0.02), (0.075, 0.07, 0.07), NOSE, head)
+head = empty('head', (0, 0, 0.70), parent=root)
+sphere('face', (0, 0, 0), (0.17, 0.165, 0.17), SKIN, head)
+sphere('nose', (0, -0.172, -0.068), (0.048, 0.045, 0.043), NOSE, head)
 for s in (-1, 1):
-    sphere(f'cheek{s}', (s * 0.11, -0.15, -0.035), (0.045, 0.02, 0.03), CHEEK, head)
-    sphere(f'eye{s}', (s * 0.075, -0.175, 0.04), (0.024, 0.016, 0.03), EYE, head)
-    sphere(f'glint{s}', (s * 0.075 + 0.008, -0.19, 0.052), (0.007, 0.004, 0.008), WHITE, head, sub=1)
-    sphere(f'brow{s}', (s * 0.08, -0.17, 0.095), (0.06, 0.03, 0.028), BEARD, head, rot=(0, R(-s * 12), 0))
-    sphere(f'ear{s}', (s * 0.195, 0, 0), (0.035, 0.04, 0.05), SKIN, head)
-# beard: big soft cloud, slightly pointed at the bottom
-sphere('beard', (0, -0.1, -0.2), (0.21, 0.13, 0.25), BEARD, head)
-sphere('beard_tip', (0, -0.15, -0.38), (0.1, 0.075, 0.12), BEARD, head)
-sphere('braid', (0, -0.165, -0.53), (0.05, 0.045, 0.08), BEARD, head)
-for s in (-1, 1):
-    sphere(f'mous{s}', (s * 0.07, -0.205, -0.07), (0.085, 0.045, 0.04), BEARD, head, rot=(0, R(s * 20), 0))
-    sphere(f'side{s}', (s * 0.16, -0.06, -0.08), (0.07, 0.09, 0.14), BEARD, head)
-# knit beanie with a folded cuff and a little pompom (dwarf, not garden gnome)
-sphere('cap', (0, 0.0, 0.07), (0.215, 0.21, 0.19), HAT, head)
-bpy.ops.mesh.primitive_torus_add(major_radius=0.2, minor_radius=0.045, location=(0, 0.0, 0.07), rotation=(R(-6), 0, 0))
-put(bpy.context.object, mat('cuff', '#B8392F', 0.95, 0.05), 1, head)
-sphere('pom', (0, 0.03, 0.27), (0.065, 0.065, 0.06), mat('cuff', '#B8392F'), head)
-# beard braid bead
-cyl('bead', (0, -0.16, -0.46), 0.04, 0.05, GOLD, head)
+    sphere(f'cheek{s}', (s * 0.09, -0.14, -0.06), (0.022, 0.01, 0.014), CHEEK, head)
+    sphere(f'eye{s}', (s * 0.06, -0.155, -0.03), (0.018, 0.012, 0.024), EYE, head)
+    sphere(f'glint{s}', (s * 0.06 + 0.006, -0.165, -0.02), (0.0055, 0.003, 0.0065), WHITE, head, sub=1)
+    # thick cream brows right under the hat cuff, inner ends pulled down (grumpy)
+    box(f'brow{s}', (s * 0.064, -0.155, 0.008), (0.08, 0.045, 0.032), BEARD, head, bev=0.45,
+        rot=(R(-10), R(-s * 16), R(s * 8)))
+# beard: one long faceted V from the cheeks down over the chest (hull of stacked front arcs)
+BR = [  # z, half-width, front y, back y
+    (0.03, 0.182, -0.115, 0.06), (-0.06, 0.19, -0.195, 0.05), (-0.16, 0.18, -0.24, 0.0),
+    (-0.26, 0.14, -0.25, -0.06), (-0.34, 0.078, -0.235, -0.11), (-0.41, 0.012, -0.205, -0.155)]
+pts = []
+for z, w, yf, yb in BR:
+    for i in range(7):
+        a = math.pi * (i / 6 - 0.5)
+        pts.append((w * math.sin(a), yb + (yf - yb) * math.cos(a) ** 0.35, z))
+    pts += [(-w, yb + 0.05, z), (w, yb + 0.05, z)]
+hull('beard', pts, BEARD, head, sub=1)
+sphere('hair', (0, 0.05, -0.045), (0.178, 0.14, 0.12), BEARD, head)       # cream hair under the cuff at the back
+box('mouth', (0, -0.229, -0.14), (0.05, 0.01, 0.008), MOUTH, head, bev=0.45, sub=1)
+# knit beanie: ribbed dome, thick rolled cuff, big pompom; whole hat leans back a touch
+hat = empty('hat', (0, 0.0, 0.0), (R(-8), 0, 0), head)
+CUFF = mat('cuff', '#CF4A35', 0.95, 0.05)
+sphere('cap', (0, 0.01, 0.075), (0.192, 0.187, 0.16), HAT, hat)
+cyl('cuffband', (0, 0.0, 0.055), 0.2, 0.095, CUFF, hat)
+sphere('pom', (0, 0.02, 0.27), (0.058, 0.058, 0.055), HAT, hat)
 
 # arms: shoulder -> elbow -> hand, driven by 2-bone IK onto two grips on the axe haft.
-from mathutils import Vector, Matrix
-L1, L2 = 0.21, 0.21                      # upper arm, forearm (to hand centre)
-sh = empty('shoulders', (0, 0, 0.53), (0, 0, 0), root)
+L1, L2 = 0.17, 0.17                      # upper arm, forearm (to hand centre)
+sh = empty('shoulders', (0, 0, 0.50), (0, 0, 0), root)
 head.parent = sh
-head.location = (0, 0, 0.19)
+head.location = (0, 0, 0.20)
 arms, elbows = [], []
 for s_ in (-1, 1):
-    a = empty(f'arm{s_}', (s_ * 0.24, 0, 0), parent=sh)
-    sphere(f'shoulder{s_}', (0, 0, 0), (0.07, 0.07, 0.07), TUNIC, a)
-    cyl(f'upper{s_}', (0, 0, -L1 / 2), 0.06, L1, TUNIC, a)
+    a = empty(f'arm{s_}', (s_ * 0.215, 0, 0), parent=sh)
+    sphere(f'shoulder{s_}', (0, 0, -0.01), (0.085, 0.08, 0.085), TUNIC, a)     # puffy shoulder pad
+    cyl(f'upper{s_}', (0, 0, -L1 / 2), 0.066, L1 * 0.8, TUNIC, a)
     e = empty(f'elbow{s_}', (0, 0, -L1), parent=a)
-    sphere(f'elb{s_}', (0, 0, 0), (0.058, 0.058, 0.058), TUNIC, e)
-    cyl(f'fore{s_}', (0, 0, -L2 / 2), 0.055, L2, TUNIC, e)
-    sphere(f'hand{s_}', (0, 0, -L2), (0.066, 0.066, 0.066), SKIN, e)
+    sphere(f'elb{s_}', (0, 0, 0), (0.066, 0.066, 0.066), TUNIC, e)
+    cyl(f'fore{s_}', (0, 0, -(L2 - 0.05) / 2), 0.064, L2 - 0.05, TUNIC, e, r2=0.06)
+    sphere(f'hand{s_}', (0, 0, -L2 + 0.035), (0.04, 0.04, 0.04), SKIN, e)        # wrist (fist built later)
     arms.append(a); elbows.append(e)
 axe = empty('axe', parent=sh)
-cyl('haft', (0, 0, -0.17), 0.022, 0.72, HANDLE, axe)     # spans +0.19 .. -0.53 (grip at 0)
-# head: short poll, waisted neck, long flaring blade (edge 0.29 m out from the haft)
-prof = [(0.05, -0.035), (0.05, 0.035), (-0.02, 0.04), (-0.12, 0.06), (-0.27, 0.11), (-0.29, 0.02),
-        (-0.27, -0.13), (-0.12, -0.08), (-0.02, -0.04)]
-bm = bmesh.new()
+# oversized axe (haft x1.2, head x1.3) so it still reads as mighty next to thick logs
+HAFT_K, HEAD_K = 1.2, 1.3
+HAFT = 0.72 * HAFT_K
+AXE_Z = 0.19 - 0.69 * HAFT_K                             # head seat on the haft (butt stays at +0.19)
+cyl('haft', (0, 0, 0.19 - HAFT / 2), 0.027, HAFT, HANDLE, axe)   # spans +0.19 .. -0.674 (grip at 0)
+# head: matte wedge, flat cheeks, slightly convex flaring edge (0.39 m out from the haft)
+prof = [(0.05, -0.04), (0.05, 0.04), (-0.03, 0.045), (-0.275, 0.12), (-0.295, 0.05), (-0.3, -0.02),
+        (-0.29, -0.09), (-0.27, -0.13), (-0.03, -0.045)]
+pts = []
 for y, z in prof:
-    t = 0.032 if y > -0.03 else 0.032 * max(0.15, 1 + (y + 0.03) / 0.26 * 0.85)
-    for sx in (-1, 1):
-        bm.verts.new((sx * t, y, z))
-bmesh.ops.convex_hull(bm, input=bm.verts)
-me = bpy.data.meshes.new('axehead'); bm.to_mesh(me)
-hd = bpy.data.objects.new('axehead', me); sc.collection.objects.link(hd)
-hd.parent = axe; hd.location = (0, 0, -0.5)
-me.materials.append(STEEL)
-bv = hd.modifiers.new('bev', 'BEVEL'); bv.width = 0.006; bv.segments = 2
+    t = 0.036 if y > -0.05 else 0.008
+    pts += [(-t * HEAD_K, y * HEAD_K, z * HEAD_K), (t * HEAD_K, y * HEAD_K, z * HEAD_K)]
+hd = hull('axehead', pts, STEEL, axe, loc=(0, 0, AXE_Z), sub=0, bev=0.007)
 hd.modifiers.new('w', 'WEIGHTED_NORMAL')
-edge = empty('edge', (0, -0.29, -0.5), parent=axe)       # cutting edge point
+edge = empty('edge', (0, -0.3 * HEAD_K, AXE_Z), parent=axe)   # cutting edge point
 GRIP_L = 0.13                                            # front (left) hand this far up the haft
 
 
@@ -298,7 +344,7 @@ def set_pose(P):
 
 
 def clearance():
-    """smallest gap (m) between any arm part and the head (face + cap ~0.235 m)"""
+    """smallest gap (m) between any arm part and the head (face + cap ~0.2 m)"""
     hc = bpy.data.objects['face'].matrix_world.translation
     gap = 9
     for o in bpy.data.objects:
@@ -306,12 +352,12 @@ def clearance():
             half = 0.08 if o.name.startswith(('upper', 'fore')) else 0.0
             for z in (-half, 0, half):
                 p = o.matrix_world @ Vector((0, 0, z))
-                gap = min(gap, (p - hc).length - 0.22 - 0.06)
+                gap = min(gap, (p - hc).length - 0.2 - 0.066)
     return gap
 
 
-POSES = {'raise': dict(body=R(-8.5), head=R(2.0), g=(0.200, 0.150, 0.100), phi=R(116.2), yaw=R(18.0), gl=-0.160),
-         'hit':   dict(body=R(7.1), head=R(-14.3), g=(-0.054, -0.125, -0.197), phi=R(44.3), yaw=R(6.0), gl=0.130)}
+POSES = {'raise': dict(body=R(-5.3), head=R(7.1), g=(0.142, 0.147, 0.100), phi=R(121.1), yaw=R(12.7), gl=-0.160),
+         'hit':   dict(body=R(16.0), head=R(-8.0), g=(0.050, -0.050, -0.292), phi=R(52.1), yaw=R(-4.6), gl=0.153)}
 T_HIT = Vector((0.0, -0.66, 0.46))
 
 if os.environ.get('SOLVE'):
@@ -346,6 +392,7 @@ if os.environ.get('SOLVE'):
                 P[k] = max(R(lo), min(R(hi), P[k]))
             if 'gl' in P:
                 P['gl'] = max(-0.16, min(0.16, P['gl']))
+                P['gl'] = math.copysign(max(0.12, abs(P['gl'])), P['gl'])   # two fists need room
             P['g'] = tuple(max(lo, min(hi, v)) for v, (lo, hi) in zip(P['g'], GLIM[kind]))
             c = cost(P, kind)
             if c < bc:
@@ -361,8 +408,45 @@ if os.environ.get('SOLVE'):
 set_pose(POSES['hit'])
 HIT = edge.matrix_world.translation.copy()      # where the edge meets the log -> place the block there
 print('edge at hit', tuple(round(v, 3) for v in HIT))
-set_pose(POSES[pose])
-print('arm-head clearance (m):', round(clearance(), 3))
+if pose in POSES:
+    set_pose(POSES[pose])
+    print('arm-head clearance (m):', round(clearance(), 3))
+else:   # 'stand': model-sheet pose, arms hanging, no axe
+    sh.rotation_euler = head.rotation_euler = (0, 0, 0)
+    for k, s_ in enumerate((-1, 1)):
+        arms[k].location = (s_ * 0.215, 0, 0)
+        arms[k].rotation_euler = (R(-4), R(-s_ * 9), 0)
+        elbows[k].location = (0, 0, -L1)
+        elbows[k].rotation_euler = (R(-14), 0, 0)
+    for o in [axe] + list(axe.children_recursive):
+        o.hide_render = o.hide_viewport = True
+    bpy.context.view_layer.update()
+
+
+def fist(name, grip, a, b):
+    """chunky mitten fist around point `grip`: a = haft axis, b = towards the wrist"""
+    a = a.normalized()
+    b = (b - a * b.dot(a)).normalized()
+    c = a.cross(b)
+
+    def part(nm, off, sz):
+        o = sphere(nm, (0, 0, 0), (1, 1, 1), SKIN)
+        o.matrix_world = Matrix.Translation(grip + a * off[0] + b * off[1] + c * off[2]) @ \
+            Matrix((c * sz[2], b * sz[1], a * sz[0])).transposed().to_4x4()
+    part(name + '_palm', (0, 0.028, 0.0), (0.058, 0.05, 0.056))
+    for i, t in enumerate((-0.036, -0.012, 0.012, 0.036)):
+        part(name + f'_f{i}', (t, -0.012, 0.04), (0.0155, 0.03, 0.024))
+    part(name + '_thumb', (0.03, 0.0, -0.045), (0.034, 0.024, 0.02))
+
+
+for k in range(2):
+    H = elbows[k].matrix_world @ Vector((0, 0, -L2))
+    E = elbows[k].matrix_world.translation
+    if pose in POSES:
+        ax = -axe.matrix_world.to_3x3().col[2]
+        fist(f'fist{k}', H, ax, E - H)
+    else:
+        fist(f'fist{k}', H, Vector((0, 1 if k == 0 else -1, 0)), E - H)
 
 # ---------------------------------------------------------------- chopping block + log + split pieces
 LOGH = 0.2
@@ -428,13 +512,13 @@ tr = _r.Random(11)
 def pine(name, x, y, s, m):
     cyl(name + '_t', (x, y, 0.45 * s), 0.1 * s, 0.9 * s, DTRUNK, None)
     for k in range(3):
-        cyl(name + f'_c{k}', (x, y, (0.75 + k * 0.55) * s), (0.75 - k * 0.18) * s, 0.9 * s, m, None, r2=0.05 * s, sub=0, v=12)
+        cyl(name + f'_c{k}', (x, y, (0.75 + k * 0.55) * s), (0.75 - k * 0.18) * s, 0.9 * s, m, None, r2=0.05 * s, sub=0, v=8)
 
 
 def round_tree(name, x, y, s, m):
     cyl(name + '_t', (x, y, 0.7 * s), 0.12 * s, 1.4 * s, DTRUNK, None)
-    sphere(name + '_c', (x, y, 1.7 * s), (0.75 * s, 0.75 * s, 0.8 * s), m, None)
-    sphere(name + '_c2', (x + 0.35 * s, y - 0.2 * s, 1.35 * s), (0.45 * s, 0.45 * s, 0.45 * s), m, None)
+    sphere(name + '_c', (x, y, 1.7 * s), (0.75 * s, 0.75 * s, 0.8 * s), m, None, ico=True)
+    sphere(name + '_c2', (x + 0.35 * s, y - 0.2 * s, 1.35 * s), (0.45 * s, 0.45 * s, 0.45 * s), m, None, ico=True)
 
 
 # ring of trees around the clearing, denser and darker further in
@@ -455,7 +539,7 @@ for i in range(14):   # bushes + mushrooms along the clearing edge
     x, y = rad * math.cos(a), rad * math.sin(a)
     if y < -1.5 and abs(x) < 2.5:
         continue
-    sphere(f'bush{i}', (x, y, 0.12), (0.3, 0.26, 0.2), MOSS, None)
+    sphere(f'bush{i}', (x, y, 0.12), (0.3, 0.26, 0.2), MOSS, None, ico=True)
 for i, (x, y) in enumerate([(1.45, 0.95), (-1.6, -0.15), (0.35, 1.75), (-0.9, 1.3)]):
     cyl(f'mstem{i}', (x, y, 0.04), 0.018, 0.08, WOOD, None)
     sphere(f'mcap{i}', (x, y, 0.085), (0.05, 0.05, 0.03), MUSH, None)
@@ -479,7 +563,7 @@ sc.collection.objects.link(cam)
 sc.camera = cam
 cam.data.lens = 42
 cam.location = tuple(map(float, os.environ.get('CAM', '2.4,-2.9,1.05').split(',')))
-tgt = empty('cam_tgt', (0.0, -0.3, 0.62))
+tgt = empty('cam_tgt', tuple(map(float, os.environ.get('TGT', '0.0,-0.3,0.62').split(','))))
 c = cam.constraints.new('TRACK_TO')
 c.target, c.track_axis, c.up_axis = tgt, 'TRACK_NEGATIVE_Z', 'UP_Y'
 cam.data.dof.use_dof = True
@@ -495,20 +579,21 @@ sc.render.resolution_x, sc.render.resolution_y = 1080, 1920
 sc.render.resolution_percentage = pct
 sc.view_settings.view_transform = 'Standard'     # flat, poster-like colours (no filmic wash-out)
 sc.view_settings.look = 'None'
-# thin warm-brown outlines
-sc.render.use_freestyle = True
-sc.render.line_thickness_mode = 'RELATIVE'
-ls = sc.view_layers[0].freestyle_settings.linesets[0] if sc.view_layers[0].freestyle_settings.linesets else \
-    sc.view_layers[0].freestyle_settings.linesets.new('lines')
-ls.select_by_visibility = True
-ls.select_by_edge_types = True
-ls.select_silhouette = True
-ls.select_border = True
-ls.select_crease = False
-if ls.linestyle is None:
-    ls.linestyle = bpy.data.linestyles.new('outline')
-ls.linestyle.color = (0.22, 0.13, 0.09)
-ls.linestyle.thickness = 1.1
+sc.render.use_freestyle = False                  # no outlines: shapes read by their low-poly facets
+
+if pose == 'stand':   # model sheet: only the dwarf on a plain cream backdrop
+    keep = {root} | set(root.children_recursive) | {o for o in bpy.data.objects if o.name.startswith('fist')}
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and o not in keep:
+            o.hide_render = True
+    bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 0, 0))
+    put(bpy.context.object, mat('sheet', '#F6E9D6', 0.95, 0.05), 0)
+    bg.inputs['Color'].default_value = hexc('#F6E9D6')
+    bg.inputs['Strength'].default_value = 1.0
+    tgt.location = (0, 0, 0.52)
+    cam.data.dof.use_dof = False
+    if not os.environ.get('CAM'):
+        cam.location = (0, -2.3, 0.6)
 
 os.makedirs(os.path.join(ROOT, 'blender'), exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, 'blender', 'dwarf.blend'))
