@@ -63,7 +63,8 @@ TONE = {
     'LOG_SPLIT': 'wood', 'AXE_IMPACT': 'wood', 'WOOD_LAND': 'wood', 'WOOD_STACK': 'wood', 'WOOD_PLACE': 'wood',
     'LOG_DROP': 'wood', 'LOG_THUD': 'wood', 'STOVE_LOAD': 'wood', 'TREE_FALL': 'wood',
     'BRANCH_CUT': 'crisp', 'BRANCH_LAND': 'crisp', 'WOOD_CRACK_SMALL': 'crisp', 'MATCH_STRIKE': 'crisp',
-    'TREE_CRACK': 'crisp', 'SAW_PUSH': 'saw', 'SAW_PULL': 'saw', 'STOVE_FIRE': 'fire', 'FIRE_CATCH': 'fire',
+    'TREE_CRACK': 'crisp', 'TOSS_KARAN_GROUND': 'wood', 'TOSS_KARAN_ONWOOD': 'wood', 'TOSS_KARAKARAN_TOP': 'wood',
+    'TOSS_STACK_SETTLE': 'wood', 'TOSS_PICKUP': 'wood', 'SAW_PUSH': 'saw', 'SAW_PULL': 'saw', 'STOVE_FIRE': 'fire', 'FIRE_CATCH': 'fire',
 }
 
 

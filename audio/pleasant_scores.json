@@ -447,6 +447,153 @@
   "rough": 0.241,
   "tail_db": -61.7
  },
+ "TOSS_KARAKARAN_TOP_01": {
+  "harsh_db": -7.0,
+  "warm_db": -0.4,
+  "sharp": 15.75,
+  "rough": 0.373,
+  "tail_db": -64.3
+ },
+ "TOSS_KARAKARAN_TOP_02": {
+  "harsh_db": -1.0,
+  "warm_db": -8.7,
+  "sharp": 14.8,
+  "rough": 0.333,
+  "tail_db": -68.6
+ },
+ "TOSS_KARAKARAN_TOP_03": {
+  "harsh_db": -2.7,
+  "warm_db": -4.5,
+  "sharp": 13.18,
+  "rough": 0.501,
+  "tail_db": -62.4
+ },
+ "TOSS_KARAKARAN_TOP_04": {
+  "harsh_db": -2.5,
+  "warm_db": -5.8,
+  "sharp": 14.3,
+  "rough": 0.265,
+  "tail_db": -57.2
+ },
+ "TOSS_KARAN_GROUND_01": {
+  "harsh_db": -1.5,
+  "warm_db": -6.4,
+  "sharp": 15.37,
+  "rough": 0.306,
+  "tail_db": -50.4
+ },
+ "TOSS_KARAN_GROUND_02": {
+  "harsh_db": -3.3,
+  "warm_db": -5.2,
+  "sharp": 14.11,
+  "rough": 0.264,
+  "tail_db": -57.9
+ },
+ "TOSS_KARAN_GROUND_03": {
+  "harsh_db": -1.4,
+  "warm_db": -7.5,
+  "sharp": 13.22,
+  "rough": 0.234,
+  "tail_db": -61.1
+ },
+ "TOSS_KARAN_GROUND_04": {
+  "harsh_db": -4.1,
+  "warm_db": -5.5,
+  "sharp": 14.3,
+  "rough": 0.309,
+  "tail_db": -58.8
+ },
+ "TOSS_KARAN_ONWOOD_01": {
+  "harsh_db": -5.4,
+  "warm_db": -2.5,
+  "sharp": 15.08,
+  "rough": 0.309,
+  "tail_db": -58.0
+ },
+ "TOSS_KARAN_ONWOOD_02": {
+  "harsh_db": -6.2,
+  "warm_db": -2.0,
+  "sharp": 15.92,
+  "rough": 0.366,
+  "tail_db": -54.4
+ },
+ "TOSS_KARAN_ONWOOD_03": {
+  "harsh_db": -7.3,
+  "warm_db": -3.9,
+  "sharp": 15.79,
+  "rough": 0.407,
+  "tail_db": -60.3
+ },
+ "TOSS_KARAN_ONWOOD_04": {
+  "harsh_db": -4.7,
+  "warm_db": -2.2,
+  "sharp": 18.47,
+  "rough": 0.337,
+  "tail_db": -56.9
+ },
+ "TOSS_PICKUP_01": {
+  "harsh_db": -8.6,
+  "warm_db": 1.8,
+  "sharp": 14.34,
+  "rough": 0.193,
+  "tail_db": -48.2
+ },
+ "TOSS_PICKUP_02": {
+  "harsh_db": -9.1,
+  "warm_db": 2.4,
+  "sharp": 14.26,
+  "rough": 0.246,
+  "tail_db": -31.5
+ },
+ "TOSS_PICKUP_03": {
+  "harsh_db": -9.5,
+  "warm_db": 4.5,
+  "sharp": 13.54,
+  "rough": 0.397,
+  "tail_db": -40.2
+ },
+ "TOSS_STACK_SETTLE_01": {
+  "harsh_db": -9.3,
+  "warm_db": 4.4,
+  "sharp": 15.75,
+  "rough": 0.359,
+  "tail_db": -56.1
+ },
+ "TOSS_STACK_SETTLE_02": {
+  "harsh_db": -11.3,
+  "warm_db": 6.7,
+  "sharp": 15.06,
+  "rough": 0.375,
+  "tail_db": -46.6
+ },
+ "TOSS_STACK_SETTLE_03": {
+  "harsh_db": -7.2,
+  "warm_db": 3.6,
+  "sharp": 16.05,
+  "rough": 0.25,
+  "tail_db": -40.3
+ },
+ "TOSS_WHOOSH_01": {
+  "harsh_db": -9.7,
+  "warm_db": 3.0,
+  "sharp": 15.38,
+  "rough": 0.315,
+  "tail_db": -35.3
+ },
+ "TOSS_WHOOSH_02": {
+  "harsh_db": -20.8,
+  "warm_db": 17.4,
+  "sharp": 18.88,
+  "rough": 0.339,
+  "tail_db": -52.8
+ },
+ "TOSS_WHOOSH_03": {
+  "harsh_db": -21.7,
+  "warm_db": 19.8,
+  "sharp": 20.82,
+  "rough": 0.378,
+  "tail_db": -40.9
+ },
  "TREE_CRACK_01": {
   "harsh_db": -4.2,
   "warm_db": -2.9,

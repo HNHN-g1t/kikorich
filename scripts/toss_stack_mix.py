@@ -1,0 +1,102 @@
+"""8 s "toss & stack" clip: the dwarf throws split firewood over his shoulder without looking, 18 pieces,
+accelerating, landing in a cross-stack behind him (3 layers x 6 pieces, all parallel: top view IIIIII).
+
+python3 scripts/toss_stack_mix.py
+  -> audio/mix/toss_stack_8s.wav / .m4a      (the soundtrack)
+  -> blender/events_toss_stack.json          (frame-exact pickup / throw / landing per piece, for the animation)
+
+Timing: throw interval shrinks geometrically 0.55 s -> ~0.21 s, flight 0.40 s, last landing at 7.0 s.
+Sound per layer: 1 = TOSS_KARAN_GROUND (dry clack on the base rails), 2 = TOSS_KARAN_ONWOOD ("kararan"),
+3 = TOSS_KARAKARAN_TOP ("kara-karan"); TOSS_STACK_SETTLE closes. Pickup + whoosh are tiny ear-candy layers.
+"""
+import os, sys, json, math, random, subprocess
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from audio_mix import load, pan, ir, convolve, SR  # noqa: E402
+from asmr_pakan_karan import resample  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MST = os.path.join(ROOT, 'audio', 'master')
+FPS = 30
+DUR = 8.0
+N_PIECES, PER_ROW = 18, 6
+T0, T_LAST_LAND, FLIGHT, IV0 = 0.55, 7.0, 0.40, 0.55
+LAYER_SND = {1: 'TOSS_KARAN_GROUND', 2: 'TOSS_KARAN_ONWOOD', 3: 'TOSS_KARAKARAN_TOP'}
+LAYER_DB = {1: -1.5, 2: 0.0, 3: 0.5}          # the stack sounds fuller as it grows
+EXCLUDE = {'TOSS_KARAKARAN_TOP_03'}           # gritty (roughness 0.50)
+
+
+def schedule():
+    span = (T_LAST_LAND - FLIGHT) - T0
+    lo, hi = 0.5, 1.0
+    for _ in range(80):                       # ratio so that the 17 intervals add up to span
+        r = (lo + hi) / 2
+        s = IV0 * (1 - r ** (N_PIECES - 1)) / (1 - r)
+        lo, hi = (r, hi) if s < span else (lo, r)
+    ev, t, iv = [], T0, IV0
+    for i in range(N_PIECES):
+        row, slot = i // PER_ROW + 1, i % PER_ROW
+        ev.append(dict(piece=i + 1, layer=row, slot=slot, throw_s=round(t, 4), land_s=round(t + FLIGHT, 4),
+                       pickup_s=round(t - min(0.22, iv * 0.55 if i else 0.22), 4),
+                       throw_f=round(t * FPS), land_f=round((t + FLIGHT) * FPS)))
+        t += iv
+        iv *= r
+    return ev, r
+
+
+def main():
+    ev, ratio = schedule()
+    idx = json.load(open(os.path.join(MST, 'index.json')))
+    takes = {k: [t for t in v if t['file'][:-4] not in EXCLUDE] for k, v in idx.items() if k.startswith('TOSS_')}
+    cache = {}
+    rnd = random.Random(8)
+    N = int((DUR + 0.6) * SR)
+    dry = np.zeros((N, 2))
+    last = {}
+
+    def put(sid, t, gain_db, p, cents=0.0):
+        pool = takes[sid]
+        choice = [tk for tk in pool if tk['file'] != last.get(sid)] or pool
+        tk = rnd.choice(choice)
+        last[sid] = tk['file']
+        if tk['file'] not in cache:
+            cache[tk['file']] = load(os.path.join(MST, tk['file']))
+        ratio_ = 2 ** (cents / 1200)
+        y = pan(resample(cache[tk['file']], ratio_), p) * 10 ** (gain_db / 20)
+        i0 = int(round((t - tk['onset_s'] / ratio_) * SR))
+        a, b = max(0, i0), min(N, i0 + len(y))
+        dry[a:b] += y[a - i0:b - i0]
+        return tk['file'][:-4]
+
+    for e in ev:
+        p_land = -0.45 + 0.18 * e['slot']                 # the 6 slots spread left -> right behind him
+        e['pickup_take'] = put('TOSS_PICKUP', e['pickup_s'], -15 + rnd.uniform(-1.5, 1.0), 0.1)
+        e['whoosh_take'] = put('TOSS_WHOOSH', e['throw_s'], -17 + rnd.uniform(-1.5, 1.5), 0.0 + 0.1 * (e['slot'] - 2.5) / 2.5)
+        e['land_take'] = put(LAYER_SND[e['layer']], e['land_s'], LAYER_DB[e['layer']] + rnd.uniform(-1.2, 0.8),
+                             p_land, rnd.uniform(-25, 25) + 12 * (e['layer'] - 1))   # stack rings a touch higher as it grows
+    settle_t = ev[-1]['land_s'] + 0.28
+    put('TOSS_STACK_SETTLE', settle_t, -4.0, 0.05)
+    wet = convolve(dry * 0.10, ir(0.9, 12, 0.03, 1, 0.55))
+    mix = dry + wet
+    mix *= 10 ** (-1.5 / 20) / np.abs(mix).max()
+    mix = mix[:int(DUR * SR)]
+    k = int(0.6 * SR)
+    mix[-k:] *= np.linspace(1, 0, k)[:, None] ** 1.5
+    out = os.path.join(ROOT, 'audio', 'mix', 'toss_stack_8s')
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-',
+                    '-c:a', 'pcm_s24le', out + '.wav'], input=mix.astype(np.float32).tobytes(), check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', out + '.wav', '-c:a', 'aac', '-b:a', '256k', out + '.m4a'], check=True)
+    meta = dict(fps=FPS, duration_s=DUR, pieces=N_PIECES, per_layer=PER_ROW, flight_s=FLIGHT, interval_ratio=round(ratio, 5),
+                settle_s=round(settle_t, 3), settle_f=round(settle_t * FPS),
+                note='layer 1..3 bottom->top, slot 0..5 left->right seen from the camera; all pieces parallel (top view IIIIII)',
+                events=ev)
+    json.dump(meta, open(os.path.join(ROOT, 'blender', 'events_toss_stack.json'), 'w'), indent=1)
+    for e in ev:
+        print(f"{e['piece']:2d} L{e['layer']} s{e['slot']} throw {e['throw_s']:.2f}s(f{e['throw_f']}) land {e['land_s']:.2f}s(f{e['land_f']}) {e['land_take']}")
+    print('ratio', round(ratio, 4), '->', out + '.m4a')
+
+
+if __name__ == '__main__':
+    main()

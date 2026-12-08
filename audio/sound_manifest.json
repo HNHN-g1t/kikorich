@@ -192,5 +192,59 @@
  },
  "_account": "ElevenLabs: 以後は現在ログイン中の pAm アカウントで生成する（2026-12-05 ユーザー指示）。生成前に account_get_usage で確認。",
  "_rejected": "audio/raw/_rejected: LOG_SPLIT_01 (dark/clipped), SAW_PUSH_01, SAW_PULL_01 (multi-stroke, not single stroke)",
- "_note_swaps": "FIRE_CATCH_01/02 swapped after analysis (strong take first). HORSE_CART/WHISKEY_POUR are start-aligned in audio_process.py."
+ "_note_swaps": "FIRE_CATCH_01/02 swapped after analysis (strong take first). HORSE_CART/WHISKEY_POUR are start-aligned in audio_process.py.",
+ "TOSS_KARAN_GROUND": {
+  "takes": 4,
+  "done": 4,
+  "priority": "toss",
+  "space": "forest",
+  "duration_s": 0.8,
+  "prompt": "A single split piece of dry firewood tossed and landing on two wooden base rails on the ground: one crisp hollow wooden clack with a tiny bounce, warm resonant dry wood tone, close-up, ASMR, no voice, no music.",
+  "flow": "CedurL9P5MJaj8OHtxkW (creator plan account)"
+ },
+ "TOSS_KARAN_ONWOOD": {
+  "takes": 4,
+  "done": 4,
+  "priority": "toss",
+  "space": "forest",
+  "duration_s": 1.0,
+  "prompt": "A split piece of dry firewood tossed onto a row of stacked firewood: hollow musical wooden clack followed by two quick light rattling knocks as it settles, \"kararan\", warm woody resonance, close-up, ASMR, no voice, no music.",
+  "flow": "CedurL9P5MJaj8OHtxkW (creator plan account)"
+ },
+ "TOSS_KARAKARAN_TOP": {
+  "takes": 4,
+  "done": 4,
+  "priority": "toss",
+  "space": "forest",
+  "duration_s": 1.2,
+  "prompt": "A piece of dry firewood landing on top of a tall woodpile, bouncing twice and rolling a little before clicking into place: bright hollow wooden clatter \"kara-karan\", pleasant xylophone-like dry wood knocks, close-up, ASMR, no voice, no music.",
+  "flow": "CedurL9P5MJaj8OHtxkW (creator plan account)"
+ },
+ "TOSS_STACK_SETTLE": {
+  "takes": 3,
+  "done": 3,
+  "priority": "toss",
+  "space": "forest",
+  "duration_s": 2.0,
+  "prompt": "A neat stack of dry split firewood gently settling: soft cascade of small wooden knocks and creaks fading out, \"karakara...\", calm and satisfying, close-up, ASMR, no voice, no music.",
+  "flow": "CedurL9P5MJaj8OHtxkW (creator plan account)"
+ },
+ "TOSS_WHOOSH": {
+  "takes": 3,
+  "done": 3,
+  "priority": "toss",
+  "space": "forest",
+  "duration_s": 0.5,
+  "prompt": "Very soft short swish of a small piece of firewood tossed over the shoulder through the air, gentle low airy whoosh, subtle, close-up, no voice, no music.",
+  "flow": "CedurL9P5MJaj8OHtxkW (creator plan account)"
+ },
+ "TOSS_PICKUP": {
+  "takes": 3,
+  "done": 3,
+  "priority": "toss",
+  "space": "forest",
+  "duration_s": 0.6,
+  "prompt": "Gloved hand quickly picking up a piece of split firewood from a small pile: light wooden scrape and soft knock, quiet, close-up, ASMR, no voice, no music.",
+  "flow": "CedurL9P5MJaj8OHtxkW (creator plan account)"
+ }
 }
