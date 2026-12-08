@@ -7,7 +7,7 @@ python3 scripts/toss_stack_mix.py
 
 Timing: throw interval shrinks geometrically 0.55 s -> ~0.21 s, flight 0.40 s, last landing at 7.0 s.
 Sound per layer: 1 = TOSS_KARAN_GROUND (dry clack on the base rails), 2 = TOSS_KARAN_ONWOOD ("kararan"),
-3 = TOSS_KARAKARAN_TOP ("kara-karan"); TOSS_STACK_SETTLE closes. Pickup + whoosh are tiny ear-candy layers.
+3 = TOSS_KARAKARAN_TOP ("kara-karan"); TOSS_STACK_SETTLE closes. Pickup + a short "hyu" swish only on the first 3 throws; after that only the wood.
 """
 import os, sys, json, math, random, subprocess
 import numpy as np
@@ -24,7 +24,9 @@ N_PIECES, PER_ROW = 18, 6
 T0, T_LAST_LAND, FLIGHT, IV0 = 0.55, 7.0, 0.40, 0.55
 LAYER_SND = {1: 'TOSS_KARAN_GROUND', 2: 'TOSS_KARAN_ONWOOD', 3: 'TOSS_KARAKARAN_TOP'}
 LAYER_DB = {1: -1.5, 2: 0.0, 3: 0.5}          # the stack sounds fuller as it grows
-EXCLUDE = {'TOSS_KARAKARAN_TOP_03'}           # gritty (roughness 0.50)
+EXCLUDE = {'TOSS_KARAKARAN_TOP_03',           # gritty (roughness 0.50)
+           'TOSS_WHOOSH_02', 'TOSS_WHOOSH_03'}  # low and breathy: read as panting, not a swish
+SWISH_FIRST = 3                               # only the first throws get the hyu-tt swish (+ pickup); then wood only
 
 
 def schedule():
@@ -55,7 +57,7 @@ def main():
     dry = np.zeros((N, 2))
     last = {}
 
-    def put(sid, t, gain_db, p, cents=0.0):
+    def put(sid, t, gain_db, p, cents=0.0, hp=0.0):
         pool = takes[sid]
         choice = [tk for tk in pool if tk['file'] != last.get(sid)] or pool
         tk = rnd.choice(choice)
@@ -63,7 +65,12 @@ def main():
         if tk['file'] not in cache:
             cache[tk['file']] = load(os.path.join(MST, tk['file']))
         ratio_ = 2 ** (cents / 1200)
-        y = pan(resample(cache[tk['file']], ratio_), p) * 10 ** (gain_db / 20)
+        y = resample(cache[tk['file']], ratio_)
+        if hp:                                   # zero-phase high-pass: removes the breathy low body of the swish
+            n = len(y); Y = np.fft.rfft(y, axis=0); f = np.fft.rfftfreq(n, 1 / SR)
+            Y *= (1 / np.sqrt(1 + (hp / np.maximum(f, 1)) ** 4))[:, None]
+            y = np.fft.irfft(Y, n, axis=0)
+        y = pan(y, p) * 10 ** (gain_db / 20)
         i0 = int(round((t - tk['onset_s'] / ratio_) * SR))
         a, b = max(0, i0), min(N, i0 + len(y))
         dry[a:b] += y[a - i0:b - i0]
@@ -71,8 +78,10 @@ def main():
 
     for e in ev:
         p_land = -0.45 + 0.18 * e['slot']                 # the 6 slots spread left -> right behind him
-        e['pickup_take'] = put('TOSS_PICKUP', e['pickup_s'], -15 + rnd.uniform(-1.5, 1.0), 0.1)
-        e['whoosh_take'] = put('TOSS_WHOOSH', e['throw_s'], -17 + rnd.uniform(-1.5, 1.5), 0.0 + 0.1 * (e['slot'] - 2.5) / 2.5)
+        if e['piece'] <= SWISH_FIRST:
+            e['pickup_take'] = put('TOSS_PICKUP', e['pickup_s'], -15 + rnd.uniform(-1.5, 1.0), 0.1)
+            e['whoosh_take'] = put('TOSS_WHOOSH', e['throw_s'], -12 + rnd.uniform(-1.0, 1.0), 0.15,
+                                   cents=150 + 60 * e['piece'], hp=900)
         e['land_take'] = put(LAYER_SND[e['layer']], e['land_s'], LAYER_DB[e['layer']] + rnd.uniform(-1.2, 0.8),
                              p_land, rnd.uniform(-25, 25) + 12 * (e['layer'] - 1))   # stack rings a touch higher as it grows
     settle_t = ev[-1]['land_s'] + 0.28
