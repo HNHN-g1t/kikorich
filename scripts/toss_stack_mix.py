@@ -22,11 +22,13 @@ FPS = 30
 DUR = 8.0
 N_PIECES, PER_ROW = 18, 6
 T0, T_LAST_LAND, FLIGHT, IV0 = 0.55, 7.0, 0.40, 0.55
-LAYER_SND = {1: 'TOSS_KARAN_GROUND', 2: 'TOSS_KARAN_ONWOOD', 3: 'TOSS_KARAKARAN_TOP'}
+# all landings use the rounded, rolling 'koron-koron' takes (user: most pleasant); the layer only shifts pitch
+LAYER_SND = {1: 'TOSS_KARAKARAN_TOP', 2: 'TOSS_KARAKARAN_TOP', 3: 'TOSS_KARAKARAN_TOP'}
+LAYER_CENTS = {1: -160, 2: -60, 3: 40}        # base rows ring a little deeper, the top a little brighter
 LAYER_DB = {1: -1.5, 2: 0.0, 3: 0.5}          # the stack sounds fuller as it grows
 EXCLUDE = {'TOSS_KARAKARAN_TOP_03',           # gritty (roughness 0.50)
            'TOSS_WHOOSH_02', 'TOSS_WHOOSH_03'}  # low and breathy: read as panting, not a swish
-SWISH_FIRST = 3                               # only the first throws get the hyu-tt swish (+ pickup); then wood only
+SWISH_FIRST = 0                               # only the first throws get the hyu-tt swish (+ pickup); then wood only
 
 
 def schedule():
@@ -83,7 +85,7 @@ def main():
             e['whoosh_take'] = put('TOSS_WHOOSH', e['throw_s'], -12 + rnd.uniform(-1.0, 1.0), 0.15,
                                    cents=150 + 60 * e['piece'], hp=900)
         e['land_take'] = put(LAYER_SND[e['layer']], e['land_s'], LAYER_DB[e['layer']] + rnd.uniform(-1.2, 0.8),
-                             p_land, rnd.uniform(-25, 25) + 12 * (e['layer'] - 1))   # stack rings a touch higher as it grows
+                             p_land, rnd.uniform(-30, 30) + LAYER_CENTS[e['layer']])   # stack rings a touch higher as it grows
     settle_t = ev[-1]['land_s'] + 0.28
     put('TOSS_STACK_SETTLE', settle_t, -4.0, 0.05)
     wet = convolve(dry * 0.10, ir(0.9, 12, 0.03, 1, 0.55))
